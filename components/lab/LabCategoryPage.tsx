@@ -5,7 +5,7 @@ import EffectFrame from "@/components/EffectFrame";
 import EffectVideo from "@/components/EffectVideo";
 import LabCta, { fullPathFor } from "@/components/lab/LabCta";
 import { categories, categoryById, demoPath, effectGroups, effectsIn, isOpen, labCopy, posterPath, videoPath, type Effect } from "@/data/effects";
-import { readDemoSource } from "@/lib/effect-source";
+import { readCodeFile, readDemoSource } from "@/lib/effect-source";
 import { ENGLISH_ONLY, altsFor, defaultLocale, isLocale, locales, pick, type Locale } from "@/lib/i18n";
 
 /**
@@ -102,8 +102,9 @@ export default async function LabCategoryPage({ params, full }: { params: Catego
                           <summary>{pick(labCopy.codeBtn, lang)}</summary>
                           <div className="fx-disclose-body">
                             <CopyBox
-                              body={readDemoSource(e.slug)}
-                              label={`${e.slug}.html`}
+                              /* 有 codeFile 的（EasyUI 原版 TSX、Paper Shaders 用法）给它，html 只是个挂载壳——详情页同一口径 */
+                              body={e.codeFile ? readCodeFile(e.codeFile) : readDemoSource(e.slug)}
+                              label={e.codeFile ? e.codeFile.split("/").pop()! : `${e.slug}.html`}
                               copyLabel={pick(labCopy.copy, lang)}
                               doneLabel={pick(labCopy.copied, lang)}
                             />
