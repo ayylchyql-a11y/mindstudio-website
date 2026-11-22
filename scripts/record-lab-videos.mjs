@@ -168,7 +168,16 @@ function loadEffects() {
       bundleDir: /\n    bundleDir: true/.test(block),
       height: Number(field("height")),
     };
-  }).concat(loadKit());
+  }).concat(loadKit(), loadPaper());
+}
+
+/** 创意设计 · Shader（Paper Shaders）那批在生成文件 data/effects-paper.ts 里，也是纯 JSON 数组。 */
+function loadPaper() {
+  const src = readFileSync(join(ROOT, "data/effects-paper.ts"), "utf8");
+  const head = "export const paperEffects: Effect[] = ";
+  const a = src.indexOf(head) + head.length;
+  const b = src.indexOf(";\n\nexport const paperBlurbs");
+  return JSON.parse(src.slice(a, b)).map((e) => ({ slug: e.slug, category: e.category, plays: e.plays, bundleDir: false, height: e.height }));
 }
 
 /** 组件库那批在生成文件 data/effects-kit.ts 里，是纯 JSON 数组 —— 直接 parse。 */
@@ -266,6 +275,9 @@ async function drive(page, e) {
   const t = (await findTarget(page, W, H, scope)) || { x: W / 2, y: H / 2, w: 0, h: 0 };
   const cx = t.x, cy = t.y;
   if (KIT_DRIVE[e.slug]) { await runSteps(page, KIT_DRIVE[e.slug], W, H); return; }
+  // Paper Shaders：面板在 960 宽下是展开的；依次点第 2、3、1 个预设，录到同一个 shader 的几种样子
+  if (e.slug === "shader-backdrop-switch") { await runSteps(page, [["wait", 1600], ["click", "css:.seg.big button >> nth=2"], ["wait", 2200], ["click", "css:.seg.big button >> nth=0"], ["wait", 1600], ["click", "css:.seg.big button >> nth=1"], ["wait", 2000]], W, H); return; }
+  if (e.slug.startsWith("shader-")) { await runSteps(page, [["wait", 2200], ["click", "css:.pills button >> nth=1"], ["wait", 2400], ["click", "css:.pills button >> nth=2"], ["wait", 2400], ["click", "css:.pills button >> nth=0"], ["wait", 1200]], W, H); return; }
   if (LONG_SELF[e.slug]) { await sleep(secsOf(e.slug) * 1000 + 800); return; }
   switch (DRIVE_OVERRIDE[e.slug] ?? e.plays) {
     case "hover": {

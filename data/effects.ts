@@ -1,6 +1,7 @@
 import type { Localized } from "@/lib/i18n";
 import { OPEN_SLUGS } from "@/lib/lab-open";
 import { kitEffects } from "./effects-kit";
+import { paperEffects } from "./effects-paper";
 
 /**
  * Lab = 设计效果库。
@@ -109,6 +110,14 @@ export const categories: Category[] = [
       "zh-tw": "\u9019\u88e1\u653e\u7684\u662f\u6210\u54c1\u800c\u4e0d\u662f\u96f6\u4ef6\u2014\u2014\u505a\u5b8c\u5c31\u80fd\u76f4\u63a5\u770b\u7684\u8996\u89ba\u4f5c\u54c1\u3002\u4f46\u548c\u9694\u58c1\u4e00\u6a23\uff0c\u6bcf\u4e00\u4ef6\u4ecd\u7136\u5beb\u6e05\u695a\u5b83\u7531\u4ec0\u9ebc\u69cb\u6210\u3001\u7cbe\u78ba\u5230\u591a\u5c11\u7684\u6578\u503c\u3001\u4ee5\u53ca\u4e00\u53e5\u80fd\u628a\u5b83\u91cd\u505a\u4e00\u904d\u7684\u63d0\u793a\u8a5e\u3002",
     },
     accent: "#c9922e",
+    /* 2026-11-22：Paper Shaders 一次进了 31 条，按用途分四组；原来的四件成品单独一组放最前 */
+    groups: [
+      { id: "works", title: { en: "Finished pieces", zh: "成品作品", "zh-tw": "成品作品", ja: "完成作品", ko: "완성작", it: "Opere finite" } },
+      { id: "gradients", title: { en: "Shader · gradients & fluids", zh: "Shader · 渐变与流体", "zh-tw": "Shader · 漸變與流體", ja: "シェーダー · グラデーションと流体", ko: "셰이더 · 그라데이션과 유체", it: "Shader · gradienti e fluidi" } },
+      { id: "patterns", title: { en: "Shader · patterns & light", zh: "Shader · 图案与光效", "zh-tw": "Shader · 圖案與光效", ja: "シェーダー · パターンと光", ko: "셰이더 · 패턴과 빛", it: "Shader · motivi e luce" } },
+      { id: "filters", title: { en: "Shader · image filters", zh: "Shader · 图片滤镜", "zh-tw": "Shader · 圖片濾鏡", ja: "シェーダー · 画像フィルター", ko: "셰이더 · 이미지 필터", it: "Shader · filtri immagine" } },
+      { id: "logos", title: { en: "Shader · logo materials", zh: "Shader · 标志材质", "zh-tw": "Shader · 標誌材質", ja: "シェーダー · ロゴの質感", ko: "셰이더 · 로고 재질", it: "Shader · materiali per logo" } },
+    ],
   },
   {
     id: "widgets",
@@ -1150,6 +1159,7 @@ export const effects: Effect[] = [
   {
     slug: "cyclone-369",
     category: "creative",
+    group: "works",
     date: "2026-09-12",
     plays: "self",
     title: { en: "Cyclone [369]: a volumetric storm in 369 characters", zh: "Cyclone [369]：369 个字符的体积风暴", "zh-tw": "Cyclone [369]：369 個字元的體積風暴" },
@@ -1198,6 +1208,7 @@ export const effects: Effect[] = [
   {
     slug: "dunhuang-walk-in",
     category: "creative",
+    group: "works",
     date: "2026-10-27",
     plays: "self",
     bundleDir: true,
@@ -1251,6 +1262,7 @@ export const effects: Effect[] = [
   {
     slug: "holo-card",
     category: "creative",
+    group: "works",
     pin: 1,
     date: "2026-09-08",
     plays: "self",
@@ -6156,6 +6168,7 @@ export const effects: Effect[] = [
   {
     slug: "liquid-orb",
     category: "creative",
+    group: "works",
     date: "2026-09-19",
     plays: "click",
     bundleDir: true,
@@ -6190,6 +6203,8 @@ export const effects: Effect[] = [
     ],
     source: { label: "LerSent001 · Liquid Orb Editor (WebGPU) · MIT", url: "https://github.com/LerSent001/orb" },
   },
+  // 创意设计 · Shader（Paper Shaders 原版 + 调参台）—— 生成文件，见 data/effects-paper.ts
+  ...paperEffects,
   // 组件库（EasyUI 原版打包）—— 生成文件，见 data/effects-kit.ts
   ...kitEffects,
 ];

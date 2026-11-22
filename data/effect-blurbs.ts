@@ -11,10 +11,13 @@
  * 每条一段，80 词上下；缺了哪条构建直接红（blurbOf 会抛）。
  */
 import { kitBlurbs } from "./effects-kit";
+import { paperBlurbs } from "./effects-paper";
 
 const blurbs: Record<string, string> = {
   // 组件库（EasyUI）那批由 scratchpad/easyui/ms/assemble.mjs 生成，见 data/effects-kit.ts
   ...kitBlurbs,
+  // 创意设计 · Shader（Paper Shaders）那批由 scripts/paper-shaders/assemble.mjs 生成，见 data/effects-paper.ts
+  ...paperBlurbs,
   // ── animated icons (Lucide + original motions; trigger model after Lordicon) ──
   "frosted-glass-sheet":
     "A pass that floats up as frosted glass while the page behind goes soft, with twelve month cells that fill in turn to show how much of the year has gone. A calm way to show 'where am I in this plan' without leaving the screen.",

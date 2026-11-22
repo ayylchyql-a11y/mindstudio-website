@@ -56,6 +56,8 @@ export default function EffectFrame({
         /* allow-scripts 是必须的(demo 带 JS)；不给 allow-same-origin，
            所以 demo 拿不到本站的 storage / cookie。这两个一起给等于没有沙箱。 */
         sandbox="allow-scripts"
+        /* 样板里的「复制代码」按钮（Paper Shaders 调参台）要写剪贴板；只放写不放读 */
+        allow="clipboard-write"
         style={{ height }}
       />
       <button type="button" className="fx-replay" onClick={() => setRun((n) => n + 1)}>
