@@ -255,7 +255,7 @@ export const privacy: Record<string, PrivacyDoc> = {
   },
 
   emoji: {
-    updated: { en: "Last updated: August 18, 2026", zh: "最后更新：2026 年 8 月 18 日" },
+    updated: { en: "Last updated: November 28, 2026", zh: "最后更新：2026 年 11 月 28 日" },
     intro: {
       en: "M Emoji runs entirely on your device. It has no network features at all — the developer collects nothing, uploads nothing, and sells nothing, because there is nowhere for your data to go.",
       zh: "M Emoji 完全在你的设备上运行，没有任何联网功能 —— 开发者不收集、不上传、不出售任何数据，因为你的数据根本没有地方可去。",
@@ -301,8 +301,8 @@ export const privacy: Record<string, PrivacyDoc> = {
         heading: { en: "Purchases", zh: "购买" },
         body: [
           {
-            en: "M Emoji Pro is a one-time purchase handled entirely by Apple's In-App Purchase. Apple processes the payment and tells the app only whether the purchase exists; the developer never sees your payment details or your Apple Account.",
-            zh: "M Emoji Pro 是一次性买断，全程由 Apple 的 App 内购买处理。Apple 完成支付，只告诉 App「买过没有」这一件事；开发者看不到你的支付信息，也看不到你的 Apple 账户。",
+            en: "M Emoji is a paid download from the App Store: you pay once and every part and feature is unlocked. There are no in-app purchases. Apple handles the payment; the developer never sees your payment details or your Apple Account.",
+            zh: "M Emoji 在 App Store 付费下载，一次买断，所有部件和功能全部解锁，App 内没有任何购买。付款由 Apple 处理，开发者看不到你的支付信息，也看不到你的 Apple 账户。",
           },
         ],
       },
