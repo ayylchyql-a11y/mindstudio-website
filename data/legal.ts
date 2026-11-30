@@ -321,7 +321,7 @@ export const privacy: Record<string, PrivacyDoc> = {
     ],
   },
   roboss: {
-    updated: { en: "Last updated: November 17, 2026", zh: "最后更新：2026 年 11 月 17 日" },
+    updated: { en: "Last updated: November 30, 2026", zh: "最后更新：2026 年 11 月 30 日" },
     intro: {
       en: "Roboss AI is a voice assistant. To answer you it uses Claude, an AI model made by Anthropic. This page explains what is sent where, what stays on your iPhone, and how to delete it.",
       zh: "Roboss AI 是一个语音助手，它用 Anthropic 公司的 AI 模型 Claude 来回答你。本页说明哪些数据发往哪里、哪些留在你的 iPhone 上，以及如何删除。",
@@ -340,8 +340,8 @@ export const privacy: Record<string, PrivacyDoc> = {
         heading: { en: "What is sent to the AI", zh: "发给 AI 的内容" },
         body: [
           {
-            en: "When you ask something: the words you said or typed, the photos you choose to show it, the recent part of your conversation, and what Roboss reads on your iPhone to answer that question — for example your calendar events, reminders, alarms, the town you are in, the music playing, or the mail you ask about. It travels through the Roboss server to Anthropic (USA) and back. The server checks your subscription and counts usage; it does not keep the content.",
-            zh: "你提问时，会发送：你说的或打的话、你选择给它看的照片、最近的一段对话，以及 Roboss 为回答这个问题在手机上读到的内容——比如日程、提醒、闹钟、你所在的城市、正在播放的音乐，或你问到的邮件。这些经 Roboss 服务器转发给 Anthropic（美国）再返回。服务器只核对订阅、统计用量，不保存内容。",
+            en: "When you ask something: the words you said or typed, the photos you choose to show it, the recent part of your conversation, your name, what you told Roboss about yourself (such as home and work) and what it remembers about you, and what Roboss reads on your iPhone to answer that question — for example your calendar events, reminders, alarms, the town you are in, the music playing, or the mail you ask about. It travels through the Roboss server to Anthropic (USA) and back. The server checks your subscription and counts usage; it does not keep the content.",
+            zh: "你提问时，会发送：你说的或打的话、你选择给它看的照片、最近的一段对话、你的名字、你告诉 Roboss 的个人信息（比如家和公司地址）和它记住的关于你的事，以及 Roboss 为回答这个问题在手机上读到的内容——比如日程、提醒、闹钟、你所在的城市、正在播放的音乐，或你问到的邮件。这些经 Roboss 服务器转发给 Anthropic（美国）再返回。服务器只核对订阅、统计用量，不保存内容。",
           },
           {
             en: "Anthropic does not use this data to train its models. It may keep it for a limited time to detect misuse, as described in Anthropic's privacy policy, then deletes it. Transfers to the USA rely on the European Commission's Standard Contractual Clauses.",
@@ -353,8 +353,8 @@ export const privacy: Record<string, PrivacyDoc> = {
         heading: { en: "What stays on your iPhone", zh: "留在 iPhone 上的" },
         body: [
           {
-            en: "Your conversation, what Roboss remembers about you, your name, home and work, photos you showed it (kept for a week), translations, the mail list, settings and a diagnostic log are stored only on your iPhone. Speech is recognised on the device; Roboss's voice is made on the device. Your Gmail app password is kept in the iPhone's Keychain and only used to read your mail directly from Google.",
-            zh: "你的对话、Roboss 记住的关于你的事、名字、家和公司地址、给它看过的照片（保留一周）、翻译、邮件列表、设置和诊断日志都只存在你的 iPhone 上。语音在手机上识别，Roboss 的声音也在手机上合成。Gmail 应用专用密码存在 iPhone 钥匙串里，只用来直接从 Google 读取你的邮件。",
+            en: "Your conversation, what Roboss remembers about you, your name, home and work, photos you showed it (kept for a week), translations, the mail list, settings and a diagnostic log are stored only on your iPhone (the parts a question needs are sent with it, as described above). Speech is recognised on the device; Roboss's voice is made on the device. If you connect a mailbox, its app password or sign-in token is kept in the iPhone's Keychain and only used to read and send your mail directly with your mail provider.",
+            zh: "你的对话、Roboss 记住的关于你的事、名字、家和公司地址、给它看过的照片（保留一周）、翻译、邮件列表、设置和诊断日志都只存在你的 iPhone 上（回答某个问题需要的部分会随问题发出，见上文）。语音在手机上识别，Roboss 的声音也在手机上合成。如果你连接了邮箱，它的应用专用密码或登录凭证存在 iPhone 钥匙串里，只用来直接和你的邮件服务商收发邮件。",
           },
         ],
       },
@@ -371,8 +371,8 @@ export const privacy: Record<string, PrivacyDoc> = {
         heading: { en: "Other services Roboss uses", zh: "Roboss 用到的其他服务" },
         body: [
           {
-            en: "Apple: weather (WeatherKit), maps, places and routes (MapKit), song recognition (ShazamKit) and, when on-device recognition is unavailable, Apple's speech recognition. Google: only if you connect your Gmail, to read and send your own mail. OpenFreeMap: the building outlines of the 3D city during navigation (requests reveal the area being shown). Roboss has no advertising and no analytics or tracking SDKs.",
-            zh: "Apple：天气（WeatherKit）、地图、地点和路线（MapKit）、听歌识曲（ShazamKit），以及手机本地识别不可用时 Apple 的语音识别。Google：只有你连接 Gmail 时，用来读取和发送你自己的邮件。OpenFreeMap：导航时 3D 城市的楼宇轮廓（请求会透露显示的区域）。Roboss 没有广告，也没有任何分析或追踪 SDK。",
+            en: "Apple: weather (WeatherKit), maps, places and routes (MapKit), song recognition (ShazamKit) and, when on-device recognition is unavailable, Apple's speech recognition. Your mail provider (for example Google, Microsoft or Apple iCloud): only if you connect a mailbox, to read and send your own mail; a Microsoft mailbox (Outlook, Hotmail, Live) is signed in on Microsoft's own page. OpenFreeMap: the building outlines of the 3D city during navigation (requests reveal the area being shown). Roboss has no advertising and no analytics or tracking SDKs.",
+            zh: "Apple：天气（WeatherKit）、地图、地点和路线（MapKit）、听歌识曲（ShazamKit），以及手机本地识别不可用时 Apple 的语音识别。你的邮件服务商（比如 Google、Microsoft 或 Apple iCloud）：只有你连接邮箱时，用来读取和发送你自己的邮件；微软邮箱（Outlook、Hotmail、Live）在微软自己的页面上登录。OpenFreeMap：导航时 3D 城市的楼宇轮廓（请求会透露显示的区域）。Roboss 没有广告，也没有任何分析或追踪 SDK。",
           },
         ],
       },
