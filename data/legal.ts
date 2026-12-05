@@ -403,6 +403,92 @@ export const privacy: Record<string, PrivacyDoc> = {
       contactSection,
     ],
   },
+  board: {
+    updated: { en: "Last updated: December 5, 2026", zh: "最后更新：2026 年 12 月 5 日" },
+    intro: {
+      en: "M Board is a keyboard for iPhone that can translate what you type. With AI translation off, everything you type stays on your iPhone. Only when you turn AI translation on is the text you want translated sent out — to be translated and then discarded. M Board has no accounts, no ads and no tracking.",
+      zh: "M Board 是一款能翻译你所打文字的 iPhone 键盘。不开 AI 翻译时，你打的一切都只留在你的 iPhone 上。只有你打开 AI 翻译时，你要翻译的文字才会发出去，译完即丢。M Board 没有账号，没有广告，也不做跟踪。",
+    },
+    sections: [
+      {
+        heading: { en: "What stays on your iPhone", zh: "只留在你 iPhone 上的" },
+        body: [
+          {
+            en: "Normal typing — keys, pinyin, candidates and the text you enter — is handled entirely on the device. M Board does not record or upload it.",
+            zh: "普通打字——按键、拼音、候选词和上屏的文字——完全在本机处理，M Board 不记录、不上传。",
+          },
+          {
+            en: "Words you pick are remembered in an on-device user dictionary so they come first next time. Your settings and recently used emoji are stored on the device too. None of this leaves your iPhone, and all of it is erased if you delete the app.",
+            zh: "你选过的词会记在本机的用户词库里，下次排在前面；你的设置和最近用过的表情也存在本机。这些都不会离开你的 iPhone，删除 App 即全部清除。",
+          },
+        ],
+      },
+      {
+        heading: { en: "What is sent when AI translation is on", zh: "打开 AI 翻译时发送的内容" },
+        body: [
+          {
+            en: "Only this: the text you type into the translation draft while AI is on, and text you explicitly tap to translate — text already in the field you are typing in, or text on your clipboard. Nothing else is sent, and nothing is sent while AI translation is off.",
+            zh: "只有这些：AI 开着时你在翻译草稿里打的文字，以及你主动点按要翻译的文字——输入框里已有的文字或剪贴板里的文字。别的都不会发送；AI 翻译关闭时什么都不发。",
+          },
+          {
+            en: "The clipboard is read only when you tap the clipboard button on the translation card, and iOS asks for your permission first.",
+            zh: "只有你点翻译卡片上的剪贴板按钮时才会读取剪贴板，并且 iOS 会先征求你的同意。",
+          },
+          {
+            en: "The text goes to the M Board translation server (hosted by Vercel, possibly in the USA), which passes it to Claude, an AI model made by Anthropic (USA), and returns the translation. Under Anthropic's commercial terms, this content is not used to train its models.",
+            zh: "这些文字先到 M Board 的翻译服务器（由 Vercel 托管，可能位于美国），再转给 Anthropic 公司（美国）的 AI 模型 Claude 完成翻译后返回。按 Anthropic 的商业服务条款，这些内容不会被用于训练其模型。",
+          },
+        ],
+      },
+      {
+        heading: { en: "What the server keeps", zh: "服务器保存什么" },
+        body: [
+          {
+            en: "The server does not store the text you send or its translation. It keeps: a random identifier for your device (see below); how many characters that device has used today, for the daily free allowance; and daily totals of requests and AI usage, with no content and no link to any device. To count a sentence translated in several steps while you type as a single sentence, it briefly keeps the length and an irreversible digest of the previous text from your device; this is deleted after two minutes. These counters are stored with Upstash (possibly in the USA).",
+            zh: "服务器不保存你发送的文字和译文。它只保存：你设备的一个随机编号（见下）；这台设备当天用了多少字，用于每日免费额度；以及每天的请求总数和 AI 用量，不含内容、也不关联任何设备。为了把你边打边译时的几次请求算作一句，服务器会临时保存你设备上一次文字的长度和一个不可还原的摘要，两分钟后删除。这些计数存放在 Upstash（可能位于美国）。",
+          },
+        ],
+      },
+      {
+        heading: { en: "Device verification", zh: "设备验证" },
+        body: [
+          {
+            en: "To prevent abuse of the translation service, the first time you open M Board it uses Apple's App Attest to prove that it is the genuine app running on a real Apple device, and receives a random identifier that belongs only to that device. The identifier contains no name, Apple ID, phone number, advertising identifier or other personal information, and is not shared with anyone.",
+            zh: "为了防止翻译服务被滥用，你第一次打开 M Board 时，它会通过苹果的 App Attest 证明自己是运行在真实苹果设备上的正版 App，并获得一个只属于这台设备的随机编号。这个编号不包含姓名、Apple ID、手机号、广告标识符或任何其他个人信息，也不会与任何人共享。",
+          },
+        ],
+      },
+      {
+        heading: { en: "Full Access", zh: "完全访问" },
+        body: [
+          {
+            en: "iOS lets a keyboard use the network only when you turn on \u201cAllow Full Access\u201d. M Board uses the network for one purpose: sending the text you want translated and receiving the translation. Without Full Access you can still type normally; AI translation is simply unavailable.",
+            zh: "iOS 规定键盘只有在你打开「允许完全访问」后才能联网。M Board 联网只为一件事：发送你要翻译的文字、接收译文。不开完全访问也能正常打字，只是不能使用 AI 翻译。",
+          },
+        ],
+      },
+      {
+        heading: { en: "Your rights", zh: "你的权利" },
+        body: [
+          {
+            en: "Deleting the app erases everything stored on your iPhone. The server holds no content and no personal information, only the counters described above, which expire on their own. If you are in the EU you have the right to access, correct, delete and port your data and to object to its processing; you can also complain to your data protection authority. To ask us anything about your data, email us.",
+            zh: "删除 App 会清除存放在你 iPhone 上的一切。服务器不保存任何内容和个人信息，只有上面说的计数，会自行过期。如果你在欧盟，你有权访问、更正、删除和导出你的数据，并可反对处理；也可以向数据保护机构投诉。有关你数据的任何问题，请发邮件给我们。",
+          },
+        ],
+      },
+      childrenSection,
+      changesSection,
+      contactSection,
+    ],
+  },
+};
+
+/**
+ * 还没在网站上公开展示、但已经需要隐私政策网址（App Store 提审要求）的 App。
+ * 只有隐私页可访问；首页、导航、Hero、站点地图都看不到它们。上架后移进 data/apps.ts 即可。
+ */
+export const unlistedApps: Record<string, { name: string; accent: string }> = {
+  board: { name: "M Board", accent: "#2F6FFF" },
 };
 
 export function getPrivacy(id: string): PrivacyDoc | undefined {

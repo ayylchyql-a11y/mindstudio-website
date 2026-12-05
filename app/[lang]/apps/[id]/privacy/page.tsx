@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { apps, getApp } from "@/data/apps";
-import { getPrivacy } from "@/data/legal";
+import { getPrivacy, unlistedApps } from "@/data/legal";
 import { altsFor, defaultLocale, getDictionary, isLocale, locales, pick, type Locale } from "@/lib/i18n";
 
 /** data/legal.ts 里真正写了原文的语言。其余靠 pick() 回落到英文。 */
 const LEGAL_LOCALES = ["en", "zh"] as const satisfies readonly Locale[];
 
 export function generateStaticParams() {
-  return locales.flatMap((lang) => apps.map((app) => ({ lang, id: app.id })));
+  const ids = [...apps.map((app) => app.id), ...Object.keys(unlistedApps)];
+  return locales.flatMap((lang) => ids.map((id) => ({ lang, id })));
 }
 
 export async function generateMetadata({
@@ -18,7 +19,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { lang, id } = await params;
   const locale: Locale = isLocale(lang) ? lang : defaultLocale;
-  const app = getApp(id);
+  const app = getApp(id) ?? unlistedApps[id];
   const t = getDictionary(locale);
   if (!app) return {};
   return {
@@ -36,7 +37,8 @@ export default async function PrivacyPage({
 }) {
   const { lang, id } = await params;
   if (!isLocale(lang)) notFound();
-  const app = getApp(id);
+  const listed = getApp(id);
+  const app = listed ?? unlistedApps[id];
   const doc = getPrivacy(id);
   if (!app || !doc) notFound();
 
@@ -44,7 +46,7 @@ export default async function PrivacyPage({
 
   return (
     <main className="prose-page" style={{ ["--accent-line" as string]: app.accent }}>
-      <a className="eyebrow-link" href={`/${lang}/apps/${id}`}>
+      <a className="eyebrow-link" href={listed ? `/${lang}/apps/${id}` : `/${lang}`}>
         {app.name}
       </a>
       <h1>
