@@ -481,6 +481,67 @@ export const privacy: Record<string, PrivacyDoc> = {
       contactSection,
     ],
   },
+  lastcard: {
+    updated: { en: "Last updated: December 8, 2026", zh: "最后更新：2026 年 12 月 8 日" },
+    intro: {
+      en: "Last Card is a free card game for iPhone that you can play alone against the computer or online with friends. It has no accounts, no ads, no in-app purchases and no tracking. Practice games stay entirely on your iPhone; only what is needed to run an online room with your friends is sent to our game server.",
+      zh: "Last Card（唯一翻色卡牌）是一款免费的 iPhone 卡牌游戏，可以单机和电脑对手练习，也可以和朋友联网对战。它没有账号、没有广告、没有内购，也不做跟踪。单机练习完全在你的 iPhone 上进行；只有和朋友联网开房所必需的信息才会发送到我们的游戏服务器。",
+    },
+    sections: [
+      {
+        heading: { en: "What stays on your iPhone", zh: "只留在你 iPhone 上的" },
+        body: [
+          {
+            en: "Practice games, your game statistics, daily rewards, card backs, sound and haptics settings, and the nickname and animal avatar you choose are stored only on your device. Deleting the app erases all of it.",
+            zh: "单机练习、你的对局战绩、每日奖励、卡背、音效与触感设置，以及你选的昵称和动物头像，都只保存在你的设备上。删除 App 即全部清除。",
+          },
+        ],
+      },
+      {
+        heading: { en: "What is sent when you play online", zh: "联网对战时发送的内容" },
+        body: [
+          {
+            en: "When you create or join a friend room, the app sends: the nickname and animal avatar you chose; a random guest ID the app generates for you (not linked to your name, Apple ID, phone number, email or advertising identifier); the room code; and your moves and the emoji reactions you send during the game. Other players in the same room see your nickname, avatar, moves and reactions.",
+            zh: "当你创建或加入朋友房时，App 会发送：你选的昵称和动物头像；App 为你随机生成的游客编号（不关联你的姓名、Apple ID、手机号、邮箱或广告标识符）；房间码；以及你在对局中的出牌和发送的表情。同一房间里的其他玩家能看到你的昵称、头像、出牌和表情。",
+          },
+          {
+            en: "There is no chat. Nicknames should be friendly; do not use your real full name or other personal information as a nickname.",
+            zh: "游戏没有文字聊天。昵称请保持友好，不要用真实全名或其他个人信息作为昵称。",
+          },
+        ],
+      },
+      {
+        heading: { en: "Where it is stored and for how long", zh: "保存在哪里、保存多久" },
+        body: [
+          {
+            en: "Online rooms run on our game server, hosted by Railway (possibly in the USA). A room and its game are kept so a match can continue after a brief disconnect or a server restart, and are deleted automatically after 2 hours without anyone connected. A guest ID with its nickname and avatar is deleted after 30 days in which it is not used. We do not use the data for advertising, do not sell it, and do not share it with anyone.",
+            zh: "联网房间运行在我们的游戏服务器上，由 Railway 托管（可能位于美国）。房间和对局会被保存，以便短暂断线或服务器重启后能继续打；房间连续 2 小时无人连接后自动删除。游客编号及其昵称、头像在 30 天未使用后自动删除。我们不把这些数据用于广告，不出售，也不与任何人共享。",
+          },
+        ],
+      },
+      {
+        heading: { en: "Invite links", zh: "邀请链接" },
+        body: [
+          {
+            en: "An invite link only contains the room code. Opening it on a device without the app shows a web page with that code; the page sets no cookies and runs no analytics.",
+            zh: "邀请链接里只有房间码。在没有安装 App 的设备上打开，会看到一个显示房间码的网页；该网页不设置 Cookie，也不做任何统计。",
+          },
+        ],
+      },
+      {
+        heading: { en: "Your rights", zh: "你的权利" },
+        body: [
+          {
+            en: "Deleting the app erases everything stored on your iPhone; data on the server expires on its own as described above. If you are in the EU you have the right to access, correct, delete and port your data and to object to its processing; you can also complain to your data protection authority. To have your guest ID deleted sooner, or to ask anything about your data, email us.",
+            zh: "删除 App 会清除存放在你 iPhone 上的一切；服务器上的数据会按上面说的时间自行过期。如果你在欧盟，你有权访问、更正、删除和导出你的数据，并可反对处理；也可以向数据保护机构投诉。如需提前删除你的游客编号，或有关你数据的任何问题，请发邮件给我们。",
+          },
+        ],
+      },
+      childrenSection,
+      changesSection,
+      contactSection,
+    ],
+  },
 };
 
 /**
@@ -489,6 +550,7 @@ export const privacy: Record<string, PrivacyDoc> = {
  */
 export const unlistedApps: Record<string, { name: string; accent: string }> = {
   board: { name: "M Board", accent: "#2F6FFF" },
+  lastcard: { name: "Last Card", accent: "#FF7B80" },
 };
 
 export function getPrivacy(id: string): PrivacyDoc | undefined {
