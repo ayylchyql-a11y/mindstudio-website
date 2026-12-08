@@ -542,6 +542,35 @@ export const privacy: Record<string, PrivacyDoc> = {
       contactSection,
     ],
   },
+  mathblocks: {
+    updated: { en: "Last updated: December 8, 2026", zh: "最后更新：2026 年 12 月 8 日" },
+    intro: {
+      en: "M Math Blocks (积木算术) is a math manipulatives app for children on iPhone and iPad. It collects no data at all: no accounts, no network requests, no ads, no in-app purchases, no tracking and no third-party analytics.",
+      zh: "积木算术（M Math Blocks）是一款给孩子用的 iPhone / iPad 算术教具 App。它不收集任何数据：没有账号、没有网络请求、没有广告、没有内购、不做跟踪，也没有任何第三方统计。",
+    },
+    sections: [
+      {
+        heading: { en: "What stays on the device", zh: "只留在设备上的" },
+        body: [
+          {
+            en: "To remember which stage your child has reached and how much support they need, the app stores learning progress and a log of actions (for example how many seconds a step took) on the device. This is used only to show parents, in the \u201cFor grown-ups\u201d panel, which step their child hesitates on. It never leaves the device and is erased when the app is deleted.",
+            zh: "为了记住孩子学到哪一关、需要多少积木支撑，App 会在设备上保存学习进度和操作记录（例如每一步用了几秒）。这些记录只用于在「给大人看」面板里告诉家长孩子卡在哪一步，从不离开这台设备，删除 App 即全部清除。",
+          },
+        ],
+      },
+      {
+        heading: { en: "Children's privacy", zh: "儿童隐私" },
+        body: [
+          {
+            en: "The app is designed for children and follows the App Store Kids Category rules. No personal information is collected from anyone, including children. There are no ads and nothing to buy. Rating the app, sending feedback by email, this privacy policy and links to our other apps are only reachable from the parents' panel, behind a parental gate.",
+            zh: "本 App 面向儿童设计，遵守 App Store 儿童类别的要求。不向任何人（包括儿童）收集个人信息。没有广告，也没有可购买的东西。给 App 评分、发反馈邮件、本隐私政策以及我们其它 App 的链接，都只能从家长面板进入，并且要先通过家长验证。",
+          },
+        ],
+      },
+      changesSection,
+      contactSection,
+    ],
+  },
 };
 
 /**
@@ -551,6 +580,7 @@ export const privacy: Record<string, PrivacyDoc> = {
 export const unlistedApps: Record<string, { name: string; accent: string }> = {
   board: { name: "M Board", accent: "#2F6FFF" },
   lastcard: { name: "Last Card", accent: "#FF7B80" },
+  mathblocks: { name: "积木算术 M Math Blocks", accent: "#235C77" },
 };
 
 export function getPrivacy(id: string): PrivacyDoc | undefined {
