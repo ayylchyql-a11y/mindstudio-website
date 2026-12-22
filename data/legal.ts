@@ -206,18 +206,18 @@ export const privacy: Record<string, PrivacyDoc> = {
   },
 
   wallet: {
-    updated: { en: "Last updated: June 26, 2026", zh: "最后更新：2026 年 6 月 26 日" },
+    updated: { en: "Last updated: December 22, 2026", zh: "最后更新：2026 年 12 月 22 日" },
     intro: {
-      en: "M Card Wallet takes your privacy seriously. The developer does not collect, upload, or sell any of your data — it stays only on your own device and in your own iCloud.",
-      zh: "M Card Wallet 高度重视你的隐私。开发者不收集、不上传、不出售你的任何数据 —— 它只保存在你自己的设备和你自己的 iCloud 中。",
+      en: "M Card Wallet takes your privacy seriously. The developer does not collect, upload, or sell any of your data — it stays on your own devices and in your own cloud account (iCloud on Apple devices, your Google account on Android).",
+      zh: "M Card Wallet 高度重视你的隐私。开发者不收集、不上传、不出售你的任何数据 —— 它只保存在你自己的设备和你自己的云账号里（苹果设备是 iCloud，安卓是你的 Google 账号）。",
     },
     sections: [
       {
         heading: { en: "Information we collect", zh: "我们收集的信息" },
         body: [
           {
-            en: "The developer collects no data. The app has no servers of its own and no third-party analytics, advertising, or tracking SDKs. Everything you enter is stored only locally and in your iCloud.",
-            zh: "开发者不收集任何数据。本 App 没有自己的服务器，也没有接入任何第三方分析、广告或追踪 SDK。你录入的所有内容仅保存在本地与你的 iCloud。",
+            en: "The developer collects no data. The app has no servers of its own and no advertising or tracking SDKs. Everything you enter is stored on your devices and, if you use it, in your own cloud backup. On Android, the barcode scanner is Google ML Kit: images are processed on your device and are never uploaded, but ML Kit sends Google technical diagnostics (such as device model, app version, performance and error data) under Google's privacy policy.",
+            zh: "开发者不收集任何数据。本 App 没有自己的服务器，也没有接入广告或追踪 SDK。你录入的内容只保存在你的设备上，以及你启用时你自己的云备份里。安卓版的扫码用的是 Google ML Kit：图像在本机处理、不会上传，但 ML Kit 会按 Google 隐私政策向 Google 发送技术诊断信息（如机型、App 版本、性能与错误数据）。",
           },
         ],
       },
@@ -225,8 +225,8 @@ export const privacy: Record<string, PrivacyDoc> = {
         heading: { en: "Storage & sync", zh: "数据存储与同步" },
         body: [
           {
-            en: "The card information you add (brand, card number, member code, points, tier, expiry, tags, custom card art, bound locations) is stored in a local database. If signed in to iCloud, it syncs between your own devices via Apple's CloudKit private database and is not accessible to the developer.",
-            zh: "你添加的卡片信息（品牌、卡号、会员码、积分、等级、到期日、标签、自定义卡面、绑定地点）保存在本地数据库中。若登录 iCloud，会通过 Apple 的 CloudKit 私有数据库在你自己的设备间同步，开发者无法访问。",
+            en: "The card information you add (brand, card number, member code, points, tier, expiry, tags, custom card art, bound locations) is stored in a local database. If signed in to iCloud, it syncs between your own devices via Apple's CloudKit private database and is not accessible to the developer. On Android there is no live sync: if Android backup is turned on, the system backs the data up to your Google account and restores it on a new phone; with a very large number of photos, the cloud backup leaves the photos out. You can also export a backup file yourself and choose where to keep it. If you use the Wear OS app, card names and codes are sent to your own paired watch through Google Play services.",
+            zh: "你添加的卡片信息（品牌、卡号、会员码、积分、等级、到期日、标签、自定义卡面、绑定地点）保存在本地数据库中。若登录 iCloud，会通过 Apple 的 CloudKit 私有数据库在你自己的设备间同步，开发者无法访问。安卓版没有实时同步：如果开启了安卓系统备份，系统会把数据备份到你的 Google 账号，换手机时恢复；照片特别多时云端备份不含照片。你也可以自己导出备份文件并决定存放位置。使用 Wear OS 手表版时，卡名和会员码会通过 Google Play 服务发送到你自己配对的手表。",
           },
         ],
       },
@@ -234,8 +234,8 @@ export const privacy: Record<string, PrivacyDoc> = {
         heading: { en: "Permissions", zh: "权限说明" },
         body: [
           {
-            en: "Camera — to scan a card's barcode or QR code. Photos — to pick an image to detect a code or set a card logo. Location — to bring the right card forward near a saved store (used on-device only). Notifications — to deliver local arrival reminders. All are optional and can be turned off in Settings.",
-            zh: "相机 —— 扫描卡片的条形码 / 二维码。相册 —— 选图识别条码或设置卡面 Logo。定位 —— 在你靠近已绑定的常用门店时把对应卡片推到前面（仅在设备本地使用）。通知 —— 发送本地的到店提醒。以上均为可选，可随时在系统设置中关闭。",
+            en: "Camera — to scan a card's barcode or QR code. Photos — to pick an image to detect a code or set a card logo. Location — to bring the right card forward near a saved store; your position is not sent to the developer. Notifications — to deliver local arrival and expiry reminders. All are optional and can be turned off in Settings. Android background location: only if you turn on “arrival reminders”, the app uses your location even when it is closed or not in use, so that it can notify you when you reach a store you saved. This is done by Google Play services' geofencing on your device. When you search for a store address, the text you type (or the chosen coordinates) is sent to the system's geocoding service, provided by Google on most phones.",
+            zh: "相机 —— 扫描卡片的条形码 / 二维码。相册 —— 选图识别条码或设置卡面 Logo。定位 —— 在你靠近已绑定的常用门店时把对应卡片推到前面；你的位置不会发给开发者。通知 —— 发送本地的到店和到期提醒。以上均为可选，可随时在系统设置中关闭。安卓版的后台定位：仅当你打开「到店提醒」时，即使 App 已关闭或未在使用，也会使用你的位置，以便在你到达已保存的门店时通知你；这由设备上的 Google Play 服务地理围栏完成。搜索门店地址时，你输入的文字（或所选坐标）会发给系统的地址解析服务（多数手机上由 Google 提供）。",
           },
         ],
       },
@@ -243,8 +243,8 @@ export const privacy: Record<string, PrivacyDoc> = {
         heading: { en: "Data sharing & deletion", zh: "数据共享与删除" },
         body: [
           {
-            en: "We do not share your data with any third party, because we do not hold it. You can delete any card at any time (deletions sync to your iCloud). Uninstalling removes local data; synced data can be cleared in system Settings → your name → iCloud.",
-            zh: "我们不会与任何第三方共享你的数据，因为我们根本不持有它。你可以随时删除任意卡片（删除会同步到你的 iCloud）。卸载会移除本地数据；同步数据可在系统「设置 → 你的姓名 → iCloud」中清除。",
+            en: "We never receive or sell your data; the only third-party processing is by the Apple or Google system services described above. You can delete any card at any time (deletions sync to your iCloud). Uninstalling removes local data; synced data can be cleared in system Settings → your name → iCloud, and Android backups in your Google account's backup settings.",
+            zh: "我们从不接收或出售你的数据；涉及第三方的只有上面说明的苹果或 Google 系统服务。你可以随时删除任意卡片（删除会同步到你的 iCloud）。卸载会移除本地数据；同步数据可在系统「设置 → 你的姓名 → iCloud」中清除，安卓备份可在 Google 账号的备份设置中清除。",
           },
         ],
       },
