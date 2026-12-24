@@ -571,6 +571,53 @@ export const privacy: Record<string, PrivacyDoc> = {
       contactSection,
     ],
   },
+  aozora: {
+    updated: { en: "Last updated: December 24, 2026", zh: "最后更新：2026 年 12 月 24 日" },
+    intro: {
+      en: "Aozora Town (青空小镇) is a collection of brain games for iPhone and iPad. We do not collect any data from it: no accounts of ours, no servers of ours, no ads, no in-app purchases, no tracking and no third-party analytics. The games work offline.",
+      zh: "青空小镇（Aozora Town）是一款 iPhone / iPad 益智小游戏合集。我们不从中收集任何数据：没有我们自己的账号和服务器，没有广告、没有内购、不做跟踪，也没有任何第三方统计。游戏不联网也能玩。",
+    },
+    sections: [
+      {
+        heading: { en: "What stays on the device", zh: "只留在设备上的" },
+        body: [
+          {
+            en: "Your scores, levels, postcards, daily challenge history and settings (sound, haptics, language, reminder time) are saved on the device. We cannot see them. They are erased when you delete the app; a copy may be included in your own iCloud or computer backup of the device, which is handled by Apple.",
+            zh: "你的分数、等级、明信片、今日挑战记录和设置（声音、触感、语言、提醒时间）都保存在设备上，我们看不到。删除 App 即清除；如果你开启了设备的 iCloud 或电脑备份，备份里可能会包含一份，由苹果处理。",
+          },
+        ],
+      },
+      {
+        heading: { en: "Game Center (optional)", zh: "Game Center（可选）" },
+        body: [
+          {
+            en: "If you open the leaderboards in Settings, Apple asks you to sign in to Game Center. After that, your new best scores are sent to Apple and shown on the leaderboards with your Game Center nickname. This is governed by Apple's privacy policy; we do not store this information. If you never open the leaderboards, no scores are sent.",
+            zh: "只有当你在设置里打开排行榜时，才会由苹果请你登录 Game Center。登录之后，你的新纪录会提交给苹果，并以你的 Game Center 昵称显示在排行榜上，适用苹果的隐私政策，我们不另外保存。从不打开排行榜，就不会提交任何成绩。",
+          },
+        ],
+      },
+      {
+        heading: { en: "Reminders, sharing and email", zh: "提醒、分享与邮件" },
+        body: [
+          {
+            en: "The daily reminder is off by default and is scheduled on the device itself, without any server. Sharing a result opens the system share sheet, and only you choose where it goes. If you email us feedback, the draft includes the app version, iOS version, device model and language so we can help; you can delete them before sending, and we use your email only to reply.",
+            zh: "每日提醒默认关闭，由设备自己安排，不经过任何服务器。分享成绩会打开系统的分享面板，发给谁由你决定。给我们写反馈邮件时，草稿里会带上 App 版本、iOS 版本、机型和语言，方便我们排查，发送前可以删掉；你的邮箱只用来回复你。",
+          },
+        ],
+      },
+      {
+        heading: { en: "Children's privacy", zh: "儿童隐私" },
+        body: [
+          {
+            en: "The games are suitable for all ages. We do not knowingly collect personal information from anyone, including children.",
+            zh: "游戏适合所有年龄。我们不会向任何人（包括儿童）收集个人信息。",
+          },
+        ],
+      },
+      changesSection,
+      contactSection,
+    ],
+  },
 };
 
 /**
@@ -581,6 +628,7 @@ export const unlistedApps: Record<string, { name: string; accent: string }> = {
   board: { name: "M Board", accent: "#2F6FFF" },
   lastcard: { name: "Last Card", accent: "#FF7B80" },
   mathblocks: { name: "积木算术 M Math Blocks", accent: "#235C77" },
+  aozora: { name: "Aozora Town 青空小镇", accent: "#C9503C" },
 };
 
 export function getPrivacy(id: string): PrivacyDoc | undefined {
