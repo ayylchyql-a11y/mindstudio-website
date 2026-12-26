@@ -43,18 +43,18 @@ const changesSection: LegalSection = {
 
 export const privacy: Record<string, PrivacyDoc> = {
   budget: {
-    updated: { en: "Last updated: November 15, 2026", zh: "最后更新：2026 年 11 月 15 日" },
+    updated: { en: "Last updated: December 26, 2026", zh: "最后更新：2026 年 12 月 26 日" },
     intro: {
-      en: "M Budget (iPhone, iPad and Android) keeps your finances private. Your personal ledger stays on your own device and in your own cloud backup, needs no account, and is never uploaded to us. Only an Android shared ledger, if you choose to use one, is stored on our server so its members can sync it. We never sell your data or share it with advertisers.",
-      zh: "M Budget（iPhone、iPad 与安卓）尊重你的财务隐私。你的个人账本只保存在你自己的设备和你自己的云备份里，不需要账号，也从不上传给我们。只有当你在安卓上主动使用共享账本时，那本共享账本才会存放在我们的服务器上，供成员之间同步。我们从不出售你的数据，也不与广告商共享。",
+      en: "M Budget (iPhone, iPad and Android) keeps your data on your device. Only if you sign in to an M Budget account are your email address, backups and shared ledgers stored on our servers in the European Union. We never sell your data or use it for advertising.",
+      zh: "M Budget（iPhone、iPad 与安卓）把你的数据保存在你的设备上。只有当你登录 M Budget 账号时，你的邮箱、备份和共享账本才会存放在我们位于欧盟的服务器上。我们绝不出售你的数据，也不用于广告。",
     },
     sections: [
       {
         heading: { en: "Information we collect", zh: "我们收集的信息" },
         body: [
           {
-            en: "M Budget has no analytics, advertising, or tracking SDKs. It only stores what you enter yourself — transactions, accounts, budgets, category names, an optional display name, and any receipt photos or voice notes you attach.",
-            zh: "M Budget 没有接入任何分析、广告或追踪 SDK，只保存你自己录入的内容 —— 交易、账户、预算、分类名、可选的显示名，以及你附加的收据照片或语音备注。",
+            en: "M Budget has no analytics, advertising, or tracking SDKs. It only stores what you enter yourself — transactions, accounts, budgets, category names, an optional display name, and any receipt photos or voice notes you attach. If you sign in to an M Budget account (optional), we also store your email address. Unless you sign in, none of this is uploaded to our servers.",
+            zh: "M Budget 没有接入任何分析、广告或追踪 SDK，只保存你自己录入的内容 —— 交易、账户、预算、分类名、可选的显示名，以及你附加的收据照片或语音备注。如果你登录 M Budget 账号（可选），我们还会保存你的邮箱。不登录账号，这些信息都不会上传到我们的服务器。",
           },
         ],
       },
@@ -72,15 +72,24 @@ export const privacy: Record<string, PrivacyDoc> = {
         ],
       },
       {
-        heading: { en: "Shared ledgers", zh: "共享账本" },
+        heading: { en: "M Budget account, cloud backup & shared ledgers (optional)", zh: "M Budget 账号、云端备份与共享账本（可选）" },
         body: [
           {
-            en: "Shared ledgers are optional. On iPhone / iPad they use Apple iCloud sharing and are not stored on our server.",
-            zh: "共享账本是可选功能。在 iPhone / iPad 上，共享账本使用 Apple iCloud 共享，不经过我们的服务器。",
+            en: "You can use M Budget without an account. If you sign in, your email address, your backups (records, settings, photos and voice notes) and your shared ledgers are stored on our servers in the European Union, hosted by Railway and Neon. We use them only to provide backup, restore and sharing. Data is encrypted in transit, and backups are stored encrypted; older backups are removed automatically as new ones are made. If you set a password, only a one-way hash of it is kept. If you choose to sign in with Apple or Google, they verify your identity and give us your email address. Verification emails are sent by Brevo. Our servers keep IP addresses for a short time, for security and troubleshooting. These providers process only the data needed to run the service, on our behalf.",
+            zh: "不登录也能使用 M Budget。如果你登录，你的邮箱、备份（账目、设置、照片和语音备注）和共享账本会存放在我们位于欧盟的服务器上，由 Railway 和 Neon 托管。我们只用它们来提供备份、恢复和共享功能。数据传输全程加密，备份以加密形式存放；有新备份后，较早的备份会自动清理。如果你设置了密码，我们只保存无法还原的摘要。如果你选择用 Apple 或 Google 登录，由它们验证你的身份并把邮箱提供给我们。验证码邮件由 Brevo 发送。服务器会短暂记录 IP 地址，用于安全防护和排查故障。这些服务商只代我们处理提供服务所需的数据。",
           },
           {
-            en: "On Android, creating or joining a shared ledger requires signing in with your email address. That ledger is stored on our server, operated for us by Supabase (database hosting in London, United Kingdom), encrypted in transit, and visible only to the members you invite. We store your email address (to sign you in), the display name and avatar you choose for the ledger, and the ledger's own records (transactions, accounts, categories, budgets and rules). Photos and voice notes are not uploaded. When the owner deletes a ledger its records are deleted from the server. To delete your account: in the app open Settings → My Shared Ledgers → Delete account — this immediately deletes your sign-in account and email address, every shared ledger you created, and your membership in other ledgers. If you no longer have the app, email ayylchyql@gmail.com from the address you signed in with and we will delete it within 30 days. iPhone and Android cannot join the same shared ledger.",
-            zh: "在安卓上，新建或加入共享账本需要用邮箱登录。这本账本存放在我们的服务器上，由 Supabase 代为托管（数据库位于英国伦敦），传输加密，只有你邀请的成员能看到。我们会保存：你的邮箱（用于登录）、你在账本里设置的显示名和头像，以及这本共享账本自身的记录（交易、账户、分类、预算和规则）。照片和语音备注不会上传。账本创建者删除账本后，服务器上的记录随之删除。删除账号：在 App 里打开「设置 → 我的共享账本 → 删除账号」，会立即删除你的登录账号和邮箱、你创建的所有共享账本，以及你在别人账本里的成员身份。如果你已经没有这个 App，请用登录时的邮箱发信到 ayylchyql@gmail.com，我们会在 30 天内删除。iPhone 与安卓不能加入同一本共享账本。",
+            en: "Shared ledgers are visible only to the members you invite. We store the ledger's records and the display name and avatar you choose for it; photos and voice notes in shared ledgers are not uploaded. On iPhone / iPad you can also share a ledger through Apple iCloud; those ledgers are not stored on our servers. Shared ledgers created in earlier Android versions (0.1.6 and older) are stored by Supabase in London, United Kingdom, until that service is closed.",
+            zh: "共享账本只有你邀请的成员能看到。我们会保存账本的记录，以及你在账本里设置的显示名和头像；共享账本里的照片和语音备注不会上传。在 iPhone / iPad 上，你也可以用 Apple iCloud 共享账本，这种账本不经过我们的服务器。安卓旧版本（0.1.6 及更早）创建的共享账本存放在 Supabase（英国伦敦），直到该服务关闭。",
+          },
+        ],
+      },
+      {
+        heading: { en: "Delete your M Budget account", zh: "删除 M Budget 账号" },
+        body: [
+          {
+            en: "In the app, open Settings → Account & Backup → Delete account (in Android 0.1.6 and older: Settings → My Shared Ledgers → Delete account). This deletes your account and email address, all cloud backups and every shared ledger you created, and removes you from ledgers owned by others. To delete a single backup instead, open Settings → Account & Backup. Our database host's recovery copies expire within 30 days. If you no longer have the app, email ayylchyql@gmail.com from the address you signed up with and we will delete your account within 30 days. Uninstalling the app alone does not delete your account.",
+            zh: "在 App 里打开「设置 → 账号与备份 → 删除账号」（安卓 0.1.6 及更早版本：「设置 → 我的共享账本 → 删除账号」）。这会删除你的账号和邮箱、所有云端备份，以及你创建的所有共享账本，并把你移出别人的账本。只想删除某一份备份，请到「设置 → 账号与备份」。数据库服务商的恢复副本会在 30 天内过期。如果你已经没有这个 App，请用注册邮箱发信到 ayylchyql@gmail.com，我们会在 30 天内删除你的账号。只卸载 App 不会删除账号。",
           },
         ],
       },
@@ -106,8 +115,8 @@ export const privacy: Record<string, PrivacyDoc> = {
         heading: { en: "Permissions", zh: "权限说明" },
         body: [
           {
-            en: "Camera and Photos — to attach a receipt image (on Android through the system photo picker, so the app only sees the photos you choose). Microphone and speech recognition — for voice notes and voice entries. Notifications — for budget alerts and reminders. Face ID / Touch ID, fingerprint or face unlock — to lock the app. All permissions are optional.",
-            zh: "相机与相册 —— 给交易附加收据图片（安卓上通过系统照片选择器，App 只能看到你选中的照片）。麦克风与语音识别 —— 语音备注与语音记账。通知 —— 预算提醒与到期提醒。Face ID / Touch ID、指纹或面容解锁 —— 锁定 App。所有权限均为可选。",
+            en: "Camera and Photos — to attach a receipt image (on Android through the system photo picker, so the app only sees the photos you choose). Microphone and speech recognition — for voice notes and voice entries. Notifications — for budget alerts and reminders. Face ID / Touch ID, fingerprint or face unlock — to lock the app. Notification access (Android) — to log payments from the payment apps you select; notifications are read on your phone only and their content is never uploaded. All permissions are optional.",
+            zh: "相机与相册 —— 给交易附加收据图片（安卓上通过系统照片选择器，App 只能看到你选中的照片）。麦克风与语音识别 —— 语音备注与语音记账。通知 —— 预算提醒与到期提醒。Face ID / Touch ID、指纹或面容解锁 —— 锁定 App。通知使用权（安卓）—— 从你选定的付款 App 的通知里记账；通知只在手机上读取，内容绝不上传。所有权限均为可选。",
           },
         ],
       },
@@ -115,8 +124,8 @@ export const privacy: Record<string, PrivacyDoc> = {
         heading: { en: "Data sharing & deletion", zh: "数据共享与删除" },
         body: [
           {
-            en: "We never sell or share your data with third parties. Your data only leaves your device when you choose: through your own iCloud or Google backup, or in a shared ledger, whose records are visible only to the members you invite. You can delete any record in the app at any time, or clear everything in Settings → Clear All Data. Uninstalling removes local data.",
-            zh: "我们从不出售你的数据，也不与第三方共享。只有在你主动选择时数据才会离开设备：通过你自己的 iCloud 或 Google 备份，或者放进共享账本 —— 只有你邀请的成员能看到。你可以随时在 App 内删除任意记录，或在「设置 → 清除所有数据」中全部清空。卸载会移除本地数据。",
+            en: "We never sell your data to, or trade it with, any third parties. Your data only leaves your device when you choose: through your own iCloud or Google backup, through backups to your M Budget account, or in a shared ledger, whose records are visible only to the members you invite. You can delete any record in the app at any time, or clear everything in Settings → Clear All Data. Uninstalling removes local data.",
+            zh: "我们不会向任何第三方出售或交易你的数据。只有在你主动选择时数据才会离开设备：通过你自己的 iCloud 或 Google 备份、M Budget 账号的备份，或者放进共享账本 —— 只有你邀请的成员能看到。你可以随时在 App 内删除任意记录，或在「设置 → 清除所有数据」中全部清空。卸载会移除本地数据。",
           },
         ],
       },
