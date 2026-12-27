@@ -124,6 +124,7 @@ const LONG_SELF = { "slate-card-order": { secs: 17, query: "?clip" }, "receipt-p
   "filter-chips-results": { secs: 9, vw: 710, query: "?demo" }, "step-progress-bar": { secs: 9, vw: 710, query: "?demo" },
   /* 十种底部导航（12-27）：都带 ?demo，每 1.25 秒换一个标签。 */
   "nav-stretch-label": { secs: 8, vw: 710, query: "?demo" }, "nav-floating-island": { secs: 8, vw: 710, query: "?demo" }, "nav-plucked-line": { secs: 8, vw: 710, query: "?demo" }, "nav-frosted-lens": { secs: 8, vw: 710, query: "?demo" }, "nav-flip-tiles": { secs: 8, vw: 710, query: "?demo" }, "nav-orbit-center": { secs: 8, vw: 710, query: "?demo" }, "nav-drawer-tabs": { secs: 8, vw: 710, query: "?demo" }, "nav-spotlight": { secs: 8, vw: 710, query: "?demo" }, "nav-split-islands": { secs: 8, vw: 710, query: "?demo" }, "nav-ink-blob": { secs: 8, vw: 710, query: "?demo" },
+  "liquid-glass-player": { secs: 36, vw: 710, trim: 0.5 },
   "frosted-glass-sheet": { secs: 9, vw: 710, query: "?demo" },
   "ring-count-sheet": { secs: 9, vw: 710, query: "?demo" },
   "tick-ruler-sheet": { secs: 9, vw: 710, query: "?demo" },

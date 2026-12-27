@@ -6480,6 +6480,43 @@ export const effects: Effect[] = [
   },
   /* ── 液态玻璃 AI 球：M Translate 语音球的网页版，上游 LerSent001/orb（MIT），esbuild 打包进 public/effects/liquid-orb/ ── */
   {
+    slug: "liquid-glass-player",
+    category: "creative",
+    group: "works",
+    date: "2026-12-27",
+    plays: "self",
+    title: { en: "Liquid glass player · one card taken apart into six layers", zh: "液态玻璃播放器 · 一张卡拆成六层", "zh-tw": "液態玻璃播放器 · 一張卡拆成六層" },
+    gist: {
+      en: "A music card made of clear, thick glass over a moving wallpaper: the rim bends whatever passes beneath it and splits its colour. Then it explains itself — the card tilts, comes apart into six floating layers, and shows how it reads the wallpaper to choose dark or light ink.",
+      zh: "一张厚玻璃做的音乐卡片，浮在流动的壁纸上：壁纸从下面经过时，在边缘被折弯、分出一点彩边。然后它把自己讲一遍——卡片倾斜、散成六层悬浮的薄片，再演示它怎样读取背后的壁纸，决定用深色字还是浅色字。",
+      "zh-tw": "一張厚玻璃做的音樂卡片，浮在流動的桌布上：桌布從下面經過時，在邊緣被折彎、分出一點彩邊。然後它把自己講一遍——卡片傾斜、散成六層懸浮的薄片，再演示它怎樣讀取背後的桌布，決定用深色字還是淺色字。",
+    },
+    height: 946,
+    previewHeight: 669,
+    accent: "#2f7fe0",
+    anatomy: [
+      "<b>The rim is a lens, and the lens is one formula.</b> For a point at distance d inside the edge, look further inward by <code>1.1 × rim × (1 − d / rim)^2.6</code> along the edge normal, plus 5 % toward the middle. The rim is 44 px — the same as the corner radius — so the bend is hard at the edge and gone before the text. Red uses ×1.15 of that offset, green ×1, blue ×.85: that difference is the coloured fringe.",
+      "<b>Six layers, bottom to top:</b> shadow (barely there) → blur 2 px, saturate 1.8, brightness 1.06 → rim lens → a white wash of about 14 % → rim light (a bright inset line top left, a softer one bottom right, a glow in the corner) → ink, multiplied into the glass. All but the lens are plain CSS.",
+      "<b>The lens runs in WebGL here.</b> The CSS route shown in the panel, <code>backdrop-filter: url(#lens)</code>, only works in Chromium. The wallpaper is already a shader, so a second pass reads it back through the same formula and every browser gets the same glass.",
+      "<b>The exploded view</b> is rotateX(56.5°) rotateZ(−38.2°) scale(.747) with layers 69 px apart, solved from the card's corners in the recording. Each layer carries the full projection in its own transform instead of relying on preserve-3d, which WebKit flattened in testing. Layer 2 is a frozen copy of the wallpaper; layer 3 is the displacement map itself, red for x and green for y.",
+      "<b>Ink follows the wallpaper.</b> Fifteen points under the card are read back about five times a second; their average lightness picks dark ink above .5 and light ink below, with a dead band (.47–.53) so it never flickers on a passing wave. Tint strength is stored separately for light and dark.",
+      "The tour plays all three chapters in a loop until someone touches it. After that the chapter tabs, layer list, theme button, tint slider and player controls are all live. The chapter tabs are an addition; the recording is a video and has none.",
+    ],
+    tokens: [
+      { label: "Card", value: "334×222 · radius 44 · rim 44" },
+      { label: "Lens", value: "1.1 × rim × (1 − d/rim)^2.6 + 5%" },
+      { label: "Dispersion", value: "R ×1.15 · G ×1 · B ×.85" },
+      { label: "Backdrop", value: "blur 2px · saturate 1.8 · brightness 1.06" },
+      { label: "Tint", value: "light 14% · dark 30% · ×0.05–1.5" },
+      { label: "Ink", value: "rgb(0 0 0 / 86%) · sub rgb(60 60 67 / 70%) · multiply" },
+      { label: "Exploded", value: "X 56.5° · Z −38.2° · ×.747 · gap 69px" },
+      { label: "Timing", value: "tilt 900ms · spread 1000ms · ease-out quint" },
+    ],
+    prompt:
+      "Build a liquid-glass music player card (334×222, radius 44) floating over an animated WebGL wallpaper (sky gradient, a far teal-blue ribbon, a near blue wave with a thin bright crest travelling left to right about every 9.4s, two soft out-of-focus hills; plus a dark purple/navy version). Render the wallpaper to a texture, then in a second pass, for each pixel inside the card: d = distance to the rounded-rect edge, n = outward edge normal, offset = −n × 1.1 × 44 × (1 − d/44)^2.6 − 0.05 × (p − centre); sample the wallpaper (9-tap 2px blur) at p + offset×1.15 for red, ×1 for green, ×0.85 for blue; then saturate 1.8 and brightness 1.06. On top, in CSS: background rgb(255 255 255 / 14%); box-shadow inset 1.5px 1.5px 1px -1px #fff, inset -1.5px -1.5px 1px -1px rgb(255 255 255 / .55), 0 0 0 .5px rgb(0 0 0 / .06), 0 6px 24px rgb(0 0 0 / .08); background-image radial-gradient(at 0 0, rgb(255 255 255 / .3), transparent 55%); text rgb(0 0 0 / 86%) and rgb(60 60 67 / 70%) with mix-blend-mode multiply. Content: 76px cover, title 22px semibold, subtitle 17.5px, times, a 6px progress bar with a 14px knob, five controls. Every 180ms average the lightness of 15 points under the card: below .47 switch to white ink, above .53 to dark. Add a 'layers' view: blur and dim the wallpaper, then over 900ms ease-out-quint give each of the six layers (shadow, blurred wallpaper copy, displacement map, tint, rim light, ink) transform: perspective(1200px) rotateX(56.5deg) rotateZ(-38.2deg) scale(.747) translateZ((i − 2.5) × 52px); selecting a layer keeps it at opacity 1 and fades the rest to .13–.3. Add a theme button and a Tint slider that remembers a separate strength for light and dark. Do not rely on backdrop-filter: url() — it only works in Chromium.",
+    caveats: ["Needs WebGL. Without it the card still works over a static gradient, but nothing is refracted.", "With reduced motion the wallpaper stands still and the tour does not start."],
+  },
+  {
     slug: "liquid-orb",
     category: "creative",
     group: "works",

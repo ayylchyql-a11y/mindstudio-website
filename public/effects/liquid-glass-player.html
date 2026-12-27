@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Liquid glass player · six layers, one card</title>
+<style>
+  @font-face { font-family: "Inter"; font-weight: 400; src: url(_fonts/inter-400-latin.woff2) format("woff2"); }
+  @font-face { font-family: "Inter"; font-weight: 500; src: url(_fonts/inter-500-latin.woff2) format("woff2"); }
+  @font-face { font-family: "Inter"; font-weight: 600; src: url(_fonts/inter-600-latin.woff2) format("woff2"); }
+  @font-face { font-family: "JetBrains Mono"; font-weight: 400 600; src: url(_fonts/jetbrains-mono-latin.woff2) format("woff2"); }
+
+  /* The material. The lens is the one part drawn in WebGL (see the script): backdrop-filter: url() only works in Chromium. */
+  :root {
+    --tint: .14;
+    --glass-tint: rgb(255 255 255 / var(--tint));
+    --glass-edge: inset 1.5px 1.5px 1px -1px #fff, inset -1.5px -1.5px 1px -1px rgb(255 255 255 / .55);
+    --glass-glow: radial-gradient(at 0 0, rgb(255 255 255 / .3), transparent 55%);
+    --glass-shadow: 0 0 0 .5px rgb(0 0 0 / .06), 0 6px 24px rgb(0 0 0 / .08);
+    --glass-ink: rgb(0 0 0 / 86%);
+    --glass-sub: rgb(60 60 67 / 70%);
+    --track: rgb(0 0 0 / .16);
+  }
+  .dark {
+    --glass-tint: rgb(26 30 40 / calc(var(--tint) * 1.5));
+    --glass-edge: inset 1.5px 1.5px 1px -1px rgb(255 255 255 / .34), inset -1.5px -1.5px 1px -1px rgb(255 255 255 / .2);
+    --glass-glow: radial-gradient(at 0 0, rgb(255 255 255 / .09), transparent 55%);
+    --glass-ink: rgb(255 255 255 / 95%);
+    --glass-sub: rgb(235 235 245 / 56%);
+    --track: rgb(255 255 255 / .18);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { -webkit-user-select: none; user-select: none; overflow: hidden; background: #0d0f11; color: #ecedef; font-family: "Inter", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  :focus-visible { outline: 2px solid #1f93ff; outline-offset: 3px; }
+
+  /* 645 design px wide (2 recording px = 1), scaled to the frame */
+  .stage { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+  .hero { position: relative; height: 503px; overflow: hidden; background: linear-gradient(#4a9fd0, #b9b3cc 26%, #e5d7ac 45%, #1c55c8 62%, #06137a); }
+  .hero > canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+  /* ---- the card: six stacked layers ---- */
+  .scene { position: absolute; left: 50%; top: 120px; width: 334px; height: 222px; margin-left: -167px; }
+  .card { position: absolute; inset: 0; }
+  .ly { position: absolute; inset: 0; border-radius: 44px; will-change: transform, opacity; }
+  .l1 { box-shadow: var(--glass-shadow); }
+  .l1::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: rgb(70 90 120 / .34); box-shadow: 10px 14px 26px rgb(0 0 0 / .42); opacity: var(--x, 0); }
+  .l2, .l3 { visibility: hidden; }
+  .l2 canvas, .l3 canvas { width: 100%; height: 100%; display: block; border-radius: inherit; }
+  .open .l2, .open .l3 { visibility: visible; }
+  .l4 { background: var(--glass-tint); }
+  .l4::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: rgb(255 255 255 / .1); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .5); opacity: var(--x, 0); }
+  .l5 { box-shadow: var(--glass-edge); background-image: var(--glass-glow); }
+  .l5::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .6); opacity: var(--x, 0); }
+  .l6 { color: var(--glass-ink); transition: color .5s; }
+  /* multiplied into the glass so the ink picks up its colour; light ink is plain. Off while tilted: blending needs a flat stack */
+  .scene:not(.open) .l6 > :not(.cover, .k) { mix-blend-mode: multiply; }
+  .dark .l6 > :not(.cover) { mix-blend-mode: normal !important; }
+
+  .cover { position: absolute; left: 23.5px; top: 24px; width: 76.5px; height: 76.5px; border-radius: 15px; }
+  .ttl { position: absolute; left: 116.5px; top: 36px; font-size: 22px; line-height: 27px; font-weight: 600; letter-spacing: -.02em; white-space: nowrap; }
+  .sub { position: absolute; left: 117px; top: 66px; font-size: 17.5px; line-height: 23px; color: var(--glass-sub); white-space: nowrap; transition: color .5s; }
+  .tm { position: absolute; top: 120px; font-size: 13px; line-height: 17px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: .01em; }
+  .tm.a { left: 24px; } .tm.b { right: 24px; }
+  .bar { position: absolute; left: 23.5px; right: 23.5px; top: 138px; height: 24px; touch-action: none; cursor: pointer; }
+  .bar i { position: absolute; left: 0; top: 9.5px; height: 6px; border-radius: 3px; }
+  .bar .t { right: 0; background: var(--track); }
+  .bar .f { background: currentColor; }
+  .knob { position: absolute; top: 5.5px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: #fff; box-shadow: 0 .5px 3px rgb(0 0 0 / .22); }
+  .l6 .knob.k { left: 23.5px; top: 143.5px; mix-blend-mode: normal; pointer-events: none; }
+  .ctl { position: absolute; top: 167px; width: 34px; height: 34px; margin-left: -17px; display: grid; place-items: center; transition: transform .15s; }
+  .ctl:active { transform: scale(.88); }
+  .ctl svg, .sun svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+  .ctl .s { fill: currentColor; stroke: none; }
+
+  .dots i { position: absolute; width: 9px; height: 9px; margin: -4.5px; border-radius: 50%; border: 1.5px solid #fff; opacity: 0; transform: scale(.4); transition: opacity .25s, transform .25s; box-shadow: 0 0 3px rgb(0 0 0 / .2); }
+  .dots.on i { opacity: 1; transform: none; }
+
+  .sun { position: absolute; right: 24px; top: 22px; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; color: var(--glass-ink); background: rgb(255 255 255 / .42); box-shadow: var(--glass-edge), var(--glass-shadow); transition: background-color .5s, color .5s; }
+  .dark .sun { background: rgb(18 14 60 / .5); }
+  .sun svg { width: 16px; height: 16px; stroke-width: 1.8; grid-area: 1 / 1; transition: opacity .3s, transform .4s; }
+  .sun .mo, .dark .sun .su { opacity: 0; transform: rotate(-50deg) scale(.6); }
+  .dark .sun .mo { opacity: 1; transform: none; }
+
+  .tint { position: absolute; left: 50%; top: 451px; width: 253px; height: 38px; margin-left: -126.5px; border-radius: 19px; color: var(--glass-ink); background: rgb(255 255 255 / .42); box-shadow: var(--glass-edge), var(--glass-shadow);
+    font-size: 14px; line-height: 38px; font-weight: 600; opacity: 0; visibility: hidden; transition: opacity .35s, visibility 0s .35s, color .5s; }
+  .dark .tint { background: rgb(16 14 50 / .5); }
+  .tint.on { opacity: 1; visibility: visible; transition: opacity .35s, color .5s; }
+  .tint b { position: absolute; left: 17px; font-weight: 600; } .tint output { position: absolute; right: 17px; font-variant-numeric: tabular-nums; }
+  .tint .bar { left: 53px; right: auto; width: 128px; top: 7px; }
+  .tint .bar i { top: 9.5px; height: 5px; } .tint .bar .f { background: rgb(44 92 214 / .85); }
+  .tint .knob { top: 3.5px; width: 17px; height: 17px; margin-left: -8.5px; }
+
+  .cur { position: absolute; left: 0; top: 0; z-index: 9; pointer-events: none; opacity: 0; transition: opacity .3s; }
+  .cur.on { opacity: 1; }
+  .cur svg { width: 31px; height: 31px; display: block; filter: drop-shadow(0 2px 3px rgb(0 0 0 / .25)); }
+
+  /* ---- the panel ---- */
+  .panel { position: absolute; left: 0; right: 0; top: 503px; bottom: 0; background: #0d0f11; }
+  .tabs { position: absolute; left: 48px; right: 44px; top: 20px; display: flex; justify-content: space-between; align-items: center; }
+  .cap { font: 500 12px/24px "JetBrains Mono", monospace; letter-spacing: .17em; color: #6d6f77; text-transform: uppercase; white-space: pre; }
+  .tabs div { display: flex; gap: 4px; }
+  .tabs button { width: 32px; height: 24px; border-radius: 5px; font: 500 11px/24px "JetBrains Mono", monospace; color: #6d6f77; transition: color .2s, background-color .2s; }
+  .tabs button:hover { color: #c9cad0; } .tabs button[aria-selected=true] { color: #ecedef; background: #1c1e22; }
+  .ch { position: absolute; left: 48px; right: 30px; top: 60px; bottom: 0; opacity: 0; visibility: hidden; transition: opacity .3s, visibility 0s .3s; }
+  .ch.on { opacity: 1; visibility: visible; transition: opacity .35s .1s; }
+  .ch p { font-size: 15.5px; line-height: 23.4px; letter-spacing: -.008em; }
+  .panel p, pre { -webkit-user-select: text; user-select: text; }
+  pre { font: 500 14.8px/23.9px "JetBrains Mono", monospace; color: #9a9ca5; margin-top: 16px; }
+  pre u { text-decoration: none; color: #86a7f3; } pre s { text-decoration: none; color: #f0b571; } pre em { font-style: normal; color: #565860; } pre b { font-weight: 500; color: #ecedef; }
+  .list { position: absolute; left: -8px; top: 1px; width: 160px; list-style: none; }
+  .list button { display: flex; width: 100%; height: 27px; margin-bottom: 2.7px; align-items: center; border-radius: 4px; text-align: left; font-size: 14.5px; font-weight: 600; letter-spacing: -.01em; transition: background-color .3s, color .3s; }
+  .list span { width: 26px; margin-left: 8px; font: 500 11.5px/27px "JetBrains Mono", monospace; letter-spacing: 0; color: #55575f; transition: opacity .3s; }
+  .pick .list button { color: #56585e; } .pick .list span { opacity: .55; }
+  .list button:hover { color: #c9cad0; }
+  .pick .list button[aria-pressed=true] { color: #fff; background: #231d19; } .pick [aria-pressed=true] span { opacity: 1; color: #7d7a78; }
+  .note { position: absolute; left: 167px; right: 0; top: 4px; opacity: 0; visibility: hidden; transition: opacity .25s, visibility 0s .25s; }
+  .note.on { opacity: 1; visibility: visible; transition: opacity .3s .12s; }
+  .note p { font-size: 15px; line-height: 21.8px; } .note pre { font-size: 11.4px; line-height: 19.1px; margin-top: 11px; }
+
+  .slim .panel .tabs { left: 22px; right: 16px; } .slim .ch { left: 22px; right: 16px; }
+  .slim pre { font-size: 10.2px; line-height: 19px; } .slim .list { display: grid; grid-template-columns: repeat(3, 1fr); width: calc(100% + 8px); }
+  .slim .ch br { display: none; }
+  .slim .list button { font-size: 13px; } .slim .list span { width: 21px; } .slim .note { left: 0; top: 74px; } .slim .note pre { font-size: 9.8px; }
+  @media (prefers-reduced-motion: reduce) { * { transition-duration: 1ms !important; } }
+</style>
+</head>
+<body>
+<main class="stage">
+  <section class="hero" aria-label="Liquid glass music player">
+    <canvas class="gl"></canvas>
+    <div class="scene">
+      <div class="card">
+        <div class="ly l1"></div>
+        <div class="ly l2"><canvas width="668" height="444"></canvas></div>
+        <div class="ly l3"><canvas width="668" height="444"></canvas></div>
+        <div class="ly l4"></div>
+        <div class="ly l5"></div>
+        <div class="ly l6">
+          <canvas class="cover" width="230" height="230"></canvas>
+          <div class="ttl">Glass Hours</div><div class="sub">The Lumen Band</div>
+          <div class="tm a">0:22</div><div class="tm b">-2:31</div>
+          <div class="bar seek" role="slider" tabindex="0" aria-label="Position" aria-valuemin="0" aria-valuemax="173"><i class="t"></i><i class="f"></i></div>
+          <span class="knob k"></span>
+          <button class="ctl re" style="left:35px" aria-label="Start over"><svg viewBox="0 0 24 24"><path d="M4.2 9.2A8.6 8.6 0 1 1 3.6 13M4 4v5.4h5.4"/></svg></button>
+          <button class="ctl pv" style="left:112px" aria-label="Previous"><svg viewBox="0 0 24 24"><path class="s" d="M2.5 3h4v18h-4zM21.5 3v18L8 12z"/></svg></button>
+          <button class="ctl pp" style="left:167px" aria-label="Pause"><svg viewBox="0 0 24 24"><path class="s" d="M3.8 2.5h6v19h-6zM14.2 2.5h6v19h-6z"/></svg></button>
+          <button class="ctl nx" style="left:222px" aria-label="Next"><svg viewBox="0 0 24 24"><path class="s" d="M17.500 3h4v18h-4zM2.500 3v18L16 12z"/></svg></button>
+          <button class="ctl sh" style="left:298.5px" aria-label="Share"><svg viewBox="0 0 24 24"><path d="M8.500 9.500H4.800V21.500h14.400V9.500h-3.700M12 15V2.500M8 6.200l4-3.900 4 3.900"/></svg></button>
+        </div>
+        <div class="dots" aria-hidden="true"></div>
+      </div>
+    </div>
+    <button class="sun" aria-label="Switch between light and dark wallpaper"><svg class="su" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.600"/><path d="M12 1.500v2M12 20.500v2M1.500 12h2M20.500 12h2M4.600 4.600 6 6M18 18l1.400 1.400M19.400 4.600 18 6M6 18l-1.400 1.400"/></svg><svg class="mo" viewBox="0 0 24 24"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500z"/></svg></button>
+    <div class="tint"><b>Tint</b><div class="bar" role="slider" tabindex="0" aria-label="Tint strength" aria-valuemin="0" aria-valuemax="45"><i class="t"></i><i class="f"></i><span class="knob"></span></div><output>14%</output></div>
+    <div class="cur"><svg viewBox="0 0 32 32"><path d="M4 4l9 23 4.300-9.700L27 13z" fill="#1f93ff" stroke="#fff" stroke-width="2.600" stroke-linejoin="round"/></svg></div>
+  </section>
+  <section class="panel">
+    <div class="tabs"><span class="cap"></span><div role="tablist" aria-label="Chapters"><button role="tab">00</button><button role="tab">01</button><button role="tab">02</button></div></div>
+    <div class="ch"><p>Any component turns to glass by trading <br>four declarations for the material’s tokens.</p>
+<pre><b>.player</b> {
+  <u>background</u>: <s>var(--glass-tint)</s>;
+  <u>backdrop-filter</u>: <s>var(--glass-blur) var(--glass-lens)</s>;
+  <u>box-shadow</u>: <s>var(--glass-edge)</s>;
+  <u>color</u>: <s>var(--glass-ink)</s>;
+}</pre></div>
+    <div class="ch layers"><ul class="list"></ul><div class="notes"></div></div>
+    <div class="ch"><p>The card reads the wallpaper under it and picks its <br>ink. The tint’s strength is kept apart for light and dark.</p>
+<pre><u>luminance</u>  <s class="lum">0.68</s>  <em>// the wallpaper under the card</em>
+<u>ink</u>        <s class="ink">dark </s>  <em>// light below 0.5</em>
+<u>tint</u>       <s class="tn">light ×1.00 · dark ×1.00</s>  <em>// set per theme</em></pre></div>
+  </section>
+</main>
+
+<script id="wall" type="x-shader">
+/* The wallpaper: a sky, one far ribbon, one near wave with a lit crest, two soft hills. p is 0..1, y down. */
+precision highp float;
+varying vec2 v; uniform float t, dark; uniform float asp;
+float h(vec2 p){ p = fract(p * vec2(123.34, 345.45)); p += dot(p, p + 34.345); return fract(p.x * p.y); }
+float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x), mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x), f.y); }
+float ss(float a, float b, float x){ x = clamp((x-a)/(b-a), 0., 1.); return x*x*(3.-2.*x); }
+vec3 L(vec3 a, vec3 b){ return mix(a, b, dark); }
+float crest(float x){ return .56 - .33*x - .26*cos(6.2832*((x-.15)/2.5 - t/9.4)); }
+void main(){
+  vec2 p = v; float x = p.x, y = p.y;
+  /* sky */
+  vec3 c = mix(L(vec3(.27,.62,.82), vec3(.07,.0,.40)), L(vec3(.70,.70,.83), vec3(.25,.07,.70)), ss(0.,.25,y));
+  c = mix(c, L(vec3(.91,.85,.67), vec3(.36,.20,.78)), ss(.2,.44,y));
+  float e = crest(x);
+  /* far ribbon: teal at the left, blue to the right, softly out of focus */
+  float b = .455 + .05*sin(6.2832*(x*.75 - t/9.4) + 2.4) - .12*x*x;
+  float s1 = n(vec2(x*1.6 - t*.12, (y - b)*13.));
+  vec3 far = mix(L(vec3(.03,.66,.72), vec3(.10,.10,.62)), L(vec3(.07,.44,.86), vec3(.04,.05,.52)), ss(.05,.5,x + (y-b)*1.5));
+  far = mix(far, L(vec3(.40,.76,.86), vec3(.18,.24,.74)), ss(.04,.16,y-b)*(.5+.5*s1));
+  far = mix(far, L(vec3(.06,.28,.80), vec3(.03,.03,.40)), ss(.55,.95,s1)*.7*ss(.0,.06,y-b));
+  float fr = exp(-pow((y-b)/.022, 2.));
+  c = mix(c, L(vec3(.62,.50,.88), vec3(.40,.16,.80)), fr*.75);
+  c = mix(c, far, ss(-.012,.035,y-b));
+  /* near wave: colours run along the crest, so every band is a function of depth below it */
+  float d = y - e, sl = (crest(x+.01)-crest(x-.01))*50.;
+  float q = d/(1. + .35*abs(sl));
+  float s2 = n(vec2(x*2.1 - t*.2 + 3., q*15.)), s3 = n(vec2(x*3. - t*.26, q*34. + x*2.));
+  vec3 w = mix(L(vec3(.10,.50,.84), vec3(.04,.04,.50)), L(vec3(.34,.65,.80), vec3(.16,.22,.66)), ss(0.,.15,q));
+  w = mix(w, L(vec3(.42,.76,.76), vec3(.05,.03,.40)), ss(.35,.85,s2)*ss(.01,.05,q)*ss(.30,.10,q)*ss(.15,.7,x)*.75);
+  w = mix(w, L(vec3(.03,.30,.76), vec3(.02,.01,.34)), ss(.58,.9,s3)*ss(.04,.09,q)*ss(.26,.14,q)*.75);
+  w = mix(w, L(vec3(.04,.22,.78), vec3(.03,.07,.66)), ss(.20,.46,q + (y-.55)*.5));
+  w = mix(w, L(vec3(.01,.03,.44), vec3(.01,.0,.30)), ss(.66,1.0,y));
+  c = mix(c, w, ss(-.0015,.0025,d));
+  /* in the trough the wave turns away from the light */
+  float low = ss(.40,.66,e);
+  w = mix(w, mix(L(vec3(.24,.50,.84), vec3(.10,.12,.66)), L(vec3(.03,.16,.70), vec3(.02,.03,.46)), ss(0.,.20,d)), low*ss(.98,.6,y));
+  c = mix(c, w, ss(-.0015,.0025,d));
+  float line = exp(-pow((d-.001)/.0034, 2.));
+  c = mix(c, L(vec3(.93,.92,1.), vec3(.80,.78,1.)), line*(.80 + .18*sin(x*2.4 - t*.5)));
+  /* hills: out-of-focus foreground, they never move */
+  float r = n(p*vec2(5.,4.) + 9.);
+  vec2 a = (p - vec2(.06,1.04))/vec2(.32,.43); float hl = length(a) + .07*r;
+  vec2 g = p - vec2(.665,.965); float hr = (g.x*.80 + g.y*.62) - .055*sin(g.y*4.) ;
+  vec3 hill = mix(L(vec3(.70,.83,.82), vec3(.49,.51,.84)), L(vec3(.22,.45,.60), vec3(.21,.24,.62)), ss(.62,1.10,y + .18*r));
+  float fl = ss(.72,.95,length((p - vec2(.02,1.10))/vec2(.17,.44)) + .05*r), fr2 = ss(.0,.16,hr - .10 - .05*sin(y*7.));
+  vec3 shade = L(vec3(.20,.42,.62), vec3(.24,.22,.62));
+  c = mix(c, mix(hill, shade, .42*fl*1.), ss(1.08,.84,hl)*.94);
+  c = mix(c, mix(hill, L(vec3(.24,.47,.76), vec3(.26,.24,.72)), max(.45*ss(.45,.8,r), .4*(1.-fr2))), ss(-.035,.075,hr)*.93);
+  gl_FragColor = vec4(c, 1.);
+}
+</script>
+<script id="comp" type="x-shader">
+/* Wallpaper + glass. For every pixel inside a glass shape, look further inward and read the wallpaper there.
+     offset = 1.1 × rim × (1 - d / rim)^2.6   along the edge normal, + 5 % toward the middle;  red ×1.15, green ×1, blue ×0.85  */
+precision highp float;
+varying vec2 v; uniform sampler2D sharp, soft; uniform vec2 res; uniform float sat, layers, mode, tintOn, glass;
+float sd(vec2 p, vec2 b, float r){ vec2 q = abs(p) - b + r; return length(max(q, 0.)) + min(max(q.x, q.y), 0.) - r; }
+vec3 rd(vec2 p){ return texture2D(sharp, vec2(p.x/res.x, 1. - p.y/res.y)).rgb; }
+/* blur(2px): nine taps */
+vec3 bl(vec2 p){ vec3 c = rd(p)*4.; for (int i = 0; i < 8; i++){ float a = float(i)*.7854; c += rd(p + vec2(cos(a), sin(a))*2.6); } return c/12.; }
+vec3 lit(vec3 c){ float l = dot(c, vec3(.213,.715,.072)); return clamp((l + (c - l)*sat)*1.06, 0., 1.); }
+vec3 lens(vec2 p, vec2 c, vec2 b, float r, float rim){
+  vec2 q = p - c; float d = -sd(q, b, r);
+  vec2 e = vec2(.5, 0.), nn = vec2(sd(q+e.xy,b,r) - sd(q-e.xy,b,r), sd(q+e.yx,b,r) - sd(q-e.yx,b,r));
+  nn /= max(length(nn), 1e-4);
+  vec2 o = -nn * 1.1 * rim * pow(clamp(1. - d/rim, 0., 1.), 2.6) - q*.05;
+  return lit(vec3(bl(p + o*1.15).r, bl(p + o).g, bl(p + o*.85).b));
+}
+void main(){
+  vec2 p = vec2(v.x, 1. - v.y)*res;
+  if (mode > .5) { gl_FragColor = vec4(lit(bl(p)), 1.); return; }     /* layer 2 on its own */
+  vec3 c = rd(p);
+  if (layers > .001) {                                                 /* chapter 01: the room goes soft and dim */
+    vec3 s = vec3(0.); for (int i = 0; i < 16; i++){ float k = float(i) + .5, a = k*2.39996; s += texture2D(soft, vec2(v.x, v.y) + vec2(cos(a), sin(a))*sqrt(k/16.)*15./res).rgb; }
+    s /= 16.; float l = dot(s, vec3(.3,.6,.1)); c = mix(c, mix(vec3(l), s, .72)*.56, layers);
+  }
+  vec2 cc = vec2(res.x*.5, 231.), cb = vec2(167., 111.);
+  float a = clamp(.5 - sd(p - cc, cb, 44.), 0., 1.)*glass; if (a > 0.) c = mix(c, lens(p, cc, cb, 44., 44.), a);
+  cc = vec2(res.x - 43., 41.); a = clamp(.5 - sd(p - cc, vec2(19.), 19.), 0., 1.)*(1. - layers); if (a > 0.) c = mix(c, lens(p, cc, vec2(19.), 19., 14.), a);
+  cc = vec2(res.x*.5, 470.); cb = vec2(126.5, 19.); a = clamp(.5 - sd(p - cc, cb, 19.), 0., 1.)*tintOn; if (a > 0.) c = mix(c, lens(p, cc, cb, 19., 15.), a);
+  gl_FragColor = vec4(c, 1.);
+}
+</script>
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), mix = (a, b, k) => a + (b - a) * k;
+  const root = document.documentElement, stage = $(".stage"), scene = $(".scene"), card = $(".card"), ly = $$(".ly"), hero = $(".hero");
+  let W = 645, S = 1;
+
+  /* ---- layout ---- */
+  function fit() {
+    const slim = innerWidth < 560; S = slim ? innerWidth / 374 : innerWidth / 645; W = innerWidth / S;
+    stage.style.cssText = `width:${W}px;height:${innerHeight / S}px;transform:scale(${S})`; stage.classList.toggle("slim", slim);
+    if (gl) size();
+  }
+
+  /* ---- animated values: everything on screen eases toward a target ---- */
+  const val = {}, run = {};
+  function to(k, v, ms = 600, ease = (p) => 1 - Math.pow(1 - p, 3)) { run[k] = { a: val[k], b: v, t0: performance.now(), ms: calm ? 1 : ms, ease }; }
+  function tick(now) { for (const k in run) { const r = run[k], p = clamp((now - r.t0) / r.ms, 0, 1); val[k] = mix(r.a, r.b, r.ease(p)); if (p === 1) delete run[k]; } }
+  const quint = (p) => 1 - Math.pow(1 - p, 5), inout = (p) => (p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
+  Object.assign(val, { dark: 0, room: 0, tilt: 0, open: 0, glow: 0, tintOn: 0, mult: 1 });
+  for (let i = 0; i < 6; i++) val["o" + i] = 1;
+
+  /* ---- WebGL ---- */
+  const cv = $(".gl"); let gl = cv.getContext("webgl", { antialias: false, alpha: false }), P = {}, T = {}, hx = 0;
+  function prog(id) {
+    const mk = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(id + ": " + gl.getShaderInfoLog(s)); return s; };
+    const p = gl.createProgram(); gl.attachShader(p, mk(gl.VERTEX_SHADER, "attribute vec2 a;varying vec2 v;uniform float flip;void main(){v=a*.5+.5;if(flip>.5)v.y=1.-v.y;gl_Position=vec4(a,0.,1.);}"));
+    gl.attachShader(p, mk(gl.FRAGMENT_SHADER, $("#" + id).textContent)); gl.bindAttribLocation(p, 0, "a"); gl.linkProgram(p);
+    const u = {}; return { use() { gl.useProgram(p); }, f(k, ...x) { const l = (u[k] ??= gl.getUniformLocation(p, k)); gl["uniform" + x.length + "f"](l, ...x); }, i(k, x) { gl.uniform1i((u[k] ??= gl.getUniformLocation(p, k)), x); } };
+  }
+  function target(w, h) { const tex = gl.createTexture(), fb = gl.createFramebuffer(); gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    for (const [k, x] of [["MIN_FILTER", "LINEAR"], ["MAG_FILTER", "LINEAR"], ["WRAP_S", "CLAMP_TO_EDGE"], ["WRAP_T", "CLAMP_TO_EDGE"]]) gl.texParameteri(gl.TEXTURE_2D, gl["TEXTURE_" + k], gl[x]);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0); return { tex, fb, w, h }; }
+  function size() {
+    const r = Math.min(2, devicePixelRatio || 1) * S; cv.width = Math.round(W * r); cv.height = Math.round(503 * r);
+    for (const k in T) { gl.deleteTexture(T[k].tex); gl.deleteFramebuffer(T[k].fb); }
+    T = { sharp: target(cv.width, cv.height), soft: target(96, 75) };
+  }
+  if (gl) { P = { wall: prog("wall"), comp: prog("comp") }; const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); }
+  function draw(mode = 0) {
+    if (!gl) return;
+    P.wall.use(); P.wall.f("t", hx); P.wall.f("dark", val.dark); P.wall.f("flip", 1);
+    for (const k of val.room > .001 || mode === 2 ? ["sharp", "soft"] : ["sharp"]) { gl.bindFramebuffer(gl.FRAMEBUFFER, T[k].fb); gl.viewport(0, 0, T[k].w, T[k].h); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+    if (mode === 2) return;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cv.width, cv.height); P.comp.use(); P.comp.f("flip", 0); P.comp.f("res", W, 503);
+    P.comp.f("layers", val.room); P.comp.f("sat", mix(1.8, 1.15, val.dark)); P.comp.f("mode", mode); P.comp.f("tintOn", val.tintOn); P.comp.f("glass", scene.classList.contains("open") ? 0 : 1);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, T.sharp.tex); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, T.soft.tex); P.comp.i("sharp", 0); P.comp.i("soft", 1); gl.activeTexture(gl.TEXTURE0);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+
+  /* ---- what each layer looks like on its own ---- */
+  /* layer 2: the wallpaper under the card, frozen when the stack opens */
+  function snapshot() { const c = $(".l2 canvas"), x = c.getContext("2d"), k = cv.width / W; draw(1); x.drawImage(cv, (W / 2 - 167) * k, 120 * k, 334 * k, 222 * k, 0, 0, c.width, c.height); draw(0); }
+  /* layer 3: the displacement map itself — red = how far to look right, green = how far to look down */
+  (() => {
+    const c = $(".l3 canvas"), x = c.getContext("2d"), w = c.width, h = c.height, im = x.createImageData(w, h), sd = (px, py) => { const qx = Math.abs(px) - 123, qy = Math.abs(py) - 67; return Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - 44; };
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+      const px = (i + .5) / 2 - 167, py = (j + .5) / 2 - 111, d = -sd(px, py), gx = sd(px + .5, py) - sd(px - .5, py), gy = sd(px, py + .5) - sd(px, py - .5), l = Math.hypot(gx, gy) || 1, m = Math.pow(clamp(1 - d / 44, 0, 1), 1.5), k = (j * w + i) * 4;
+      im.data[k] = 255 * (.42 - gx / l * m * .58 + m * .04); im.data[k + 1] = 255 * (.42 - gy / l * m * .58); im.data[k + 2] = 255 * (.72 + .24 * m); im.data[k + 3] = 255 * mix(.62, 1, Math.min(1, m * 1.8));
+    }
+    x.putImageData(im, 0, 0);
+  })();
+  /* the cover: a night field set in type */
+  function cover() {
+    const c = $(".cover"), x = c.getContext("2d"), g = x.createLinearGradient(0, 0, 90, 230); g.addColorStop(0, "#33427f"); g.addColorStop(1, "#121a3c"); x.fillStyle = g; x.fillRect(0, 0, 230, 230);
+    x.font = "600 11px 'JetBrains Mono', monospace"; x.textAlign = "center"; x.textBaseline = "middle";
+    const bars = { 8: [6, 13], 9: [5, 14], 10: [7, 15], 11: [10, 16], 12: [12, 17], 13: [13, 17], 14: [14, 17] };
+    for (let r = 0; r < 24; r++) for (let q = 0; q < 23; q++) {
+      const b = bars[q], hit = b && r >= b[0] && r < b[1], hill = r - (15.5 - 2.2 * Math.sin(q * .42 + .6)), a = hit ? .95 : hill > 0 ? .3 + Math.min(.62, hill * .085) : .1 + r * .008;
+      x.fillStyle = `rgb(226 234 255 / ${a})`; x.fillText(hit ? "%&$0X"[(q * 7 + r * 3) % 5] : hill > 6 ? "o" : hill > 3.5 ? "*" : hill > 0 ? "+" : "·", 5 + q * 10, 6 + r * 9.6);
+    }
+  }
+  cover(); document.fonts && document.fonts.load("600 11px 'JetBrains Mono'").then(cover, () => {});
+
+  /* ---- chapter 02: read the wallpaper, choose the ink ---- */
+  const spots = []; for (const y of [.236, .5, .76]) for (const x of [.18, .34, .5, .66, .82]) { const i = document.createElement("i"); i.style.cssText = `left:${x * 100}%;top:${y * 100}%;transition-delay:${spots.length * 18}ms`; $(".dots").appendChild(i); spots.push({ i, x, y }); }
+  let lum = .68, light = false; const px = new Uint8Array(96 * 75 * 4);
+  function read() {
+    if (gl) {
+      draw(2); gl.bindFramebuffer(gl.FRAMEBUFFER, T.soft.fb); gl.readPixels(0, 0, 96, 75, gl.RGBA, gl.UNSIGNED_BYTE, px); let sum = 0;
+      for (const s of spots) { const X = Math.floor((W / 2 - 167 + s.x * 334) / W * 96), Y = 74 - Math.floor((120 + s.y * 222) / 503 * 75), k = (Y * 96 + X) * 4, [r, g, b] = px.subarray(k, k + 3); sum += (.2126 * r + .7152 * g + .0722 * b) / 255; s.i.style.background = `rgb(${r} ${g} ${b})`; }
+      /* perceived lightness, not raw luma: mid blues read brighter than their luma says */
+      lum = Math.pow(sum / 15, .72);
+    } else lum = theme ? .29 : .68;
+    if (light ? lum > .53 : lum < .47) { light = !light; root.classList.toggle("dark", light); }
+    $(".lum").textContent = lum.toFixed(2); $(".ink").textContent = light ? "light" : "dark ";
+  }
+
+  /* ---- tint: one strength per theme ---- */
+  const BASE = [.14, .30], MAX = 1.5, mult = [1, 1]; let theme = 0; const tBar = $(".tint .bar");
+  function showTint() {
+    const m = val.mult, a = mix(BASE[0], BASE[1], val.dark) * m, k = m / MAX * 100; root.style.setProperty("--tint", a.toFixed(4));
+    $(".f", tBar).style.width = k + "%"; $(".knob", tBar).style.left = k + "%"; $(".tint output").textContent = Math.round(a * 100) + "%"; tBar.setAttribute("aria-valuenow", Math.round(a * 100)); tBar.setAttribute("aria-valuetext", Math.round(a * 100) + "%");
+    $(".tn").textContent = `light ×${mult[0].toFixed(2)} · dark ×${mult[1].toFixed(2)}`;
+  }
+  const setTint = (m, ms = 0) => { m = clamp(m, .05, MAX); mult[theme] = m; if (ms) to("mult", m, ms, inout); else { delete run.mult; val.mult = m; } };
+  function setTheme(d) { theme = d; to("dark", d, 700, inout); to("mult", mult[d], 700, inout); }
+
+  /* ---- player ---- */
+  const LEN = 173, seek = $(".seek"), PLAY = '<path class="s" d="M5 2.500v19L21.500 12z"/>', PAUSE = $(".pp svg").innerHTML; let pos = 22, playing = true, live = false;
+  const mmss = (s) => Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0");
+  let shown = -1; function showPos() { const s = Math.floor(pos); const k = clamp(pos === 22 ? .34 : .34 + (pos - 22) / (pos < 22 ? 22 / .34 : 151 / .66), 0, 1); $(".f", seek).style.width = k * 100 + "%"; $(".knob.k").style.left = 23.5 + 287 * k + "px"; if (s !== shown) { shown = s; $(".tm.a").textContent = mmss(s); $(".tm.b").textContent = "-" + mmss(LEN - s); seek.setAttribute("aria-valuenow", s); seek.setAttribute("aria-valuetext", mmss(s)); } }
+  const at = (k) => (k < .34 ? k / .34 * 22 : 22 + (k - .34) / .66 * 151);
+  function setPlay(p) { playing = p; $(".pp svg").innerHTML = p ? PAUSE : PLAY; $(".pp").setAttribute("aria-label", p ? "Pause" : "Play"); }
+  $(".pp").onclick = () => setPlay(!playing); $(".re").onclick = $(".pv").onclick = $(".nx").onclick = () => { pos = 0; setPlay(true); };
+  $(".sh").onclick = () => { const s = $(".sub"), o = "The Lumen Band"; s.textContent = "Link ready to share"; clearTimeout(s.t); s.t = setTimeout(() => (s.textContent = o), 1400); };
+  function drag(el, f) {
+    const mv = (e) => { const r = el.getBoundingClientRect(); f(clamp((e.clientX - r.left) / r.width, 0, 1)); };
+    el.addEventListener("pointerdown", (e) => { el.setPointerCapture(e.pointerId); el.held = true; mv(e); }); el.addEventListener("pointermove", (e) => el.held && mv(e)); for (const n of ["pointerup", "pointercancel"]) el.addEventListener(n, () => (el.held = false));
+  }
+  drag(seek, (k) => (pos = at(k))); drag(tBar, (k) => setTint(k * MAX));
+  const arrows = (el, f) => el.addEventListener("keydown", (e) => { const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key]; if (d) { e.preventDefault(); f(d); } });
+  arrows(seek, (d) => (pos = clamp(pos + d * 5, 0, LEN))); arrows(tBar, (d) => setTint(val.mult + d * .05));
+
+  /* ---- chapters ---- */
+  const LAYERS = [
+    ["Shadow", "Lifts the card off the wallpaper, faintly: the rim does most of the work.", `<u>box-shadow</u>:\n  <s>0 0 0 .5px rgb(0 0 0 / .06)</s>,\n  <s>0 6px 24px rgb(0 0 0 / .08)</s>;`],
+    ["Blur & light", "Softens what is behind just a little and deepens its color, so the glass stays clear and vivid.", `<u>backdrop-filter</u>:\n  <s>blur(2px) saturate(1.8)\n  brightness(1.06)</s>;`],
+    ["Rim lens", "A thick slab: a wide 44px rim bends the wallpaper hard at the edge and eases off inward, the middle magnifies it a little, and red bends further than blue.", `<u>backdrop-filter</u>: <em>…</em> <s>url(#lens)</s>;\n\n<em>// the map: how far each point looks inward</em>\n<u>offset</u> = <s>1.1 × rim × (1 - d / rim)^2.6</s>\n       + <s>5% toward the middle</s>\n<em>// red ×1.15, green ×1, blue ×0.85</em>`],
+    ["Tint", "Only a thin white wash, thicker over busy wallpaper so the text holds. The color comes from behind.", `<u>background</u>: <s>rgb(255 255 255 / 6%–22%)</s>;`],
+    ["Rim light", "A bright line where the light hits the top left, a softer one at the bottom right, and a glow just inside.", `<u>box-shadow</u>:\n  <s>inset 1.5px 1.5px 1px -1px #fff</s>,\n  <s>inset -1.5px -1.5px 1px -1px rgb(255 255 255 / .55)</s>;\n<u>background-image</u>: <s>radial-gradient(\n  at 0 0, rgb(255 255 255 / .3), transparent 55%)</s>;`],
+    ["Ink", "One ink in two strengths, multiplied into the glass so it takes on its color.", `<u>color</u>: <s>rgb(0 0 0 / 86%)</s>;\n<b>.sub</b> { <u>color</u>: <s>rgb(60 60 67 / 70%)</s>; }\n<u>mix-blend-mode</u>: <s>multiply</s>;`],
+  ];
+  $(".notes").innerHTML = '<div class="note"><p>Six layers on one card, on any wallpaper, light or dark.</p></div>' + LAYERS.map(([, p, c]) => `<div class="note"><p>${p}</p><pre>${c}</pre></div>`).join("");
+  $(".list").innerHTML = LAYERS.map(([n], i) => `<li><button aria-pressed="false"><span>0${i + 1}</span>${n.replace("&", "&amp;")}</button></li>`).join("");
+  const notes = $$(".note"), items = $$(".list button"), chs = $$(".ch"), tabs = $$(".tabs button"), CAP = ["00 Four declarations", "01 Layers", "02 Light & dark"]; let chapter = -1, layer = -1, wait = [];
+  const later = (ms, f) => wait.push(setTimeout(f, ms));
+  function pick(i) { layer = i; $(".layers").classList.toggle("pick", i >= 0); items.forEach((b, k) => b.setAttribute("aria-pressed", k === i)); notes.forEach((n, k) => n.classList.toggle("on", k === i + 1)); for (let k = 0; k < 6; k++) to("o" + k, i < 0 || k === i ? 1 : k > i ? .13 : .3, 380); }
+  function shut(then) { if (!scene.classList.contains("open")) return then && then(); for (let k = 0; k < 6; k++) to("o" + k, 1, 300); to("tilt", 0, 850, inout); to("open", 0, 700, inout); later(calm ? 20 : 860, () => { to("room", 0, 450); to("glow", 0, 400); }); later(calm ? 40 : 1300, () => { scene.classList.remove("open"); then && then(); }); }
+  function go(c) {
+    if (c === chapter) return; wait.forEach(clearTimeout); wait = []; const prev = chapter; chapter = c;
+    chs.forEach((x, i) => x.classList.toggle("on", i === c)); tabs.forEach((x, i) => { x.setAttribute("aria-selected", i === c); x.tabIndex = i === c ? 0 : -1; }); $(".cap").textContent = CAP[c];
+    $(".dots").classList.remove("on"); $(".tint").classList.remove("on"); to("tintOn", 0, 350);
+    if (c === 1) { pick(-1); if (!scene.classList.contains("open")) { if (gl) snapshot(); val.glow = 0; } scene.classList.add("open"); to("room", 1, 450); to("glow", 1, 350); later(420, () => { to("tilt", 1, 900, quint); }); later(560, () => to("open", 1, 1000, quint)); }
+    else shut();
+    if (c === 2) { const d = prev === 1 ? 1350 : 200; later(d, () => $(".dots").classList.add("on")); later(d + 1900, () => { $(".dots").classList.remove("on"); $(".tint").classList.add("on"); to("tintOn", 1, 350); }); }
+  }
+
+  /* ---- the tour: plays the three chapters until someone takes over ---- */
+  const cur = $(".cur"); let touring = false, tt = [], cp = [560, 380];
+  const move = (x, y, ms = 650) => { cur.classList.add("on"); const [a, b] = cp, t0 = performance.now(); cp = [x, y]; (function f(n) { if (!touring) return; const k = inout(clamp((n - t0) / ms, 0, 1)); cur.style.transform = `translate(${mix(a, x, k)}px,${mix(b, y, k)}px)`; if (k < 1) requestAnimationFrame(f); })(t0); };
+  function tour() {
+    touring = true; const q = (ms, f) => tt.push(setTimeout(() => touring && f(), ms)), sun = () => move(W - 40, 40), knob = (k) => W / 2 - 126.5 + 53 + 128 * k - 3, hide = () => cur.classList.remove("on");
+    const flip = () => setTheme(1 - theme), slide = (a, b) => { move(knob(b / MAX), 472, 900); setTint(b, 900); };
+    q(0, () => { go(0); mult[0] = mult[1] = 1; setTint(1, 300); }); q(700, sun); q(1450, flip); q(4100, flip); q(4800, () => move(W - 90, 420)); q(5400, hide);
+    q(6200, () => go(1)); [8900, 10900, 13400, 16200, 18200, 20200].forEach((ms, i) => q(ms, () => pick(i)));
+    q(22400, () => go(2)); q(25600, () => move(knob(1 / MAX), 472)); q(26500, () => slide(1, .05)); q(28600, sun); q(29400, flip); q(30600, () => move(knob(1 / MAX), 472)); q(31500, () => slide(1, .1)); q(33600, sun); q(34400, flip); q(35600, () => move(W - 90, 420)); q(36200, hide); q(36600, tour);
+  }
+  function mine() { if (live) return; live = true; touring = false; tt.forEach(clearTimeout); cur.classList.remove("on"); }
+  for (const n of ["pointerdown", "keydown"]) addEventListener(n, (e) => e.isTrusted && mine(), true);
+
+  tabs.forEach((b, i) => { b.onclick = () => go(i); }); $(".tabs").addEventListener("keydown", (e) => { const d = { ArrowRight: 1, ArrowLeft: 2 }[e.key]; if (d) { const n = (chapter + d) % 3; go(n); tabs[n].focus(); } });
+  items.forEach((b, i) => (b.onclick = () => pick(layer === i ? -1 : i))); $(".sun").onclick = () => setTheme(1 - theme);
+
+  /* ---- frame ---- */
+  let last = performance.now(), nextRead = 0, held = null;
+  function frame(now) {
+    const dt = Math.min(.05, (now - last) / 1000); last = now; tick(now); if (held !== null) hx = held; else hx += calm ? 0 : dt;
+    if (now > nextRead) { nextRead = now + 180; read(); }
+    if (live && playing) { pos += dt; if (pos > LEN) pos = 0; } showPos(); showTint();
+    /* flat → isometric: rotateX 56.5°, rotateZ -38.2°, ×.747; layers 69 px apart.
+       Each layer carries the whole projection itself (no preserve-3d: WebKit flattens it here); DOM order is depth order. */
+    const iso = `perspective(1200px) translateY(${6 * val.tilt}px) rotateX(${56.5 * val.tilt}deg) rotateZ(${-38.2 * val.tilt}deg) scale(${mix(1, .747, val.tilt)})`;
+    ly.forEach((l, i) => { l.style.transform = val.tilt ? `${iso} translateZ(${(i - 2.5) * 69 * .747 * val.open}px)` : "none"; l.style.opacity = val["o" + i] * (i === 2 ? mix(.42, 1, val.open) * val.glow : 1); l.style.setProperty("--x", val.open); });
+    draw(0); requestAnimationFrame(frame);
+  }
+  fit(); addEventListener("resize", fit); if (calm) { hx = 4; go(0); } else { hx = -.2; tour(); }
+  window.__glass = { go, pick, setTheme, setTint, mine, hold: (t) => (held = t), get chapter() { return chapter; }, get layer() { return layer; }, get theme() { return theme; }, get lum() { return lum; }, val };
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
