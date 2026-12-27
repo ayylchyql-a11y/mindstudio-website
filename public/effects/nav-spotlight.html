@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bottom nav 08 · spotlight</title>
+<link rel="stylesheet" href="_nav10/nav.css">
+<style>
+  /* 08 聚光追踪 — a small lamp on the bar's top edge throws a cone of light on the selected tab; the lamp leads, the pool of light follows. */
+  body { --bg: radial-gradient(70% 55% at 55% 30%, #2a2937, transparent 72%), linear-gradient(170deg, #1d1c24, #141318); --cap: #f4f3fa; }
+  .nav { width: 368px; height: 82px; padding: 0 11.5px; border-radius: 23px; background: linear-gradient(#22212b, #1a1920); border: 1px solid rgb(255 255 255 / .1);
+    box-shadow: 0 18px 26px -14px rgb(0 0 0 / .85), inset 0 1px 0 rgb(255 255 255 / .05); }
+  .beam { position: absolute; inset: 0; border-radius: 22px; overflow: hidden; pointer-events: none; }
+  .beam svg { display: block; filter: blur(2.5px); }
+  .lamp { position: absolute; left: -22px; top: -2.5px; width: 44px; height: 4px; border-radius: 2px; background: #eceaff; pointer-events: none;
+    box-shadow: 0 0 10px 2px rgb(185 180 255 / .85), 0 0 26px 6px rgb(150 140 255 / .45); }
+  .tab { color: rgb(226 224 240 / .62); }
+  .tab .ic { transition: color .25s, transform .3s; }
+  .tab.on .ic { color: #fff; transform: translateY(-9px); }
+  .lb { position: absolute; left: 0; right: 0; top: 52px; text-align: center; font-size: 14px; font-weight: 600; letter-spacing: .05em; color: #bdb9ff; opacity: 0; transition: opacity .12s; }
+  .tab.on .lb { opacity: 1; transition: opacity .22s .28s; }
+</style>
+</head>
+<body>
+<main class="stage"><nav class="nav">
+  <div class="beam"><svg width="368" height="82" viewBox="0 0 368 82" aria-hidden="true">
+    <defs><linearGradient id="cone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfcbff" stop-opacity=".78"/><stop offset=".55" stop-color="#8f88f0" stop-opacity=".3"/><stop offset="1" stop-color="#7a72e0" stop-opacity=".06"/></linearGradient></defs>
+    <polygon fill="url(#cone)"/></svg></div>
+  <i class="lamp"></i>
+</nav></main>
+<script src="_nav10/nav.js"></script>
+<script>
+(() => {
+  let top, foot, t1, t2, lamp, cone;
+  /* the cone is a trapezoid: 44 px wide at the lamp, 96 px at the floor; its two ends are driven separately */
+  function draw() {
+    lamp.style.transform = `translateX(${top}px)`;
+    cone.setAttribute("points", `${top - 22},0 ${top + 22},0 ${foot + 48},82 ${foot - 48},82`);
+  }
+  Nav10({
+    num: "08", name: "聚光追踪", start: 4, demo: [2, 3, 1, 0, 4],
+    init(c, i) { lamp = c.nav.querySelector(".lamp"); cone = c.nav.querySelector("polygon"); top = foot = c.cx(i); draw(); },
+    go(i, prev, c) {
+      if (t1) t1.cancel(); if (t2) t2.cancel();
+      const a = top, b = foot, x1 = c.cx(i);
+      /* lamp: 380 ms. Floor: 560 ms on a softer curve, so the cone leans back while it moves and straightens on arrival */
+      t1 = c.tween(380, (e) => { top = a + (x1 - a) * e; draw(); }, c.E.io);
+      t2 = c.tween(560, (e) => { foot = b + (x1 - b) * e; draw(); }, c.E.io);
+    },
+  });
+})();
+</script>
+</body>
+</html>

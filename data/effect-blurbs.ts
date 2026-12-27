@@ -57,6 +57,26 @@ const blurbs: Record<string, string> = {
     "Search with quick category filters: tap a chip and the highlight glides to it while the results swap smoothly, so it always feels like the same list being refined rather than a page reloading.",
   "step-progress-bar":
     "A step-by-step progress bar that celebrates each finished step and tells you what comes next — useful for bookings, onboarding, checkouts and any task that takes a few stages.",
+  "nav-stretch-label":
+    "A bottom tab bar where the current tab opens up to show its name on a dark capsule — the classic way to keep five icons compact and still tell people where they are.",
+  "nav-floating-island":
+    "A tab bar with a raised round button for the current tab; the bar dips beneath it and nearby icons move aside. It gives a plain navigation bar a clear focal point, good for apps with one main action.",
+  "nav-plucked-line":
+    "A light, playful tab bar: a small bead runs along a line to the tab you pick and the line wobbles like a plucked string when it arrives. A little motion that makes switching tabs feel responsive.",
+  "nav-frosted-lens":
+    "A glass-style tab bar where a bright lens slides to the current tab and enlarges its icon — a fit for apps with a soft, translucent look.",
+  "nav-flip-tiles":
+    "A tab bar made of physical-looking tiles: the one you choose flips over to a gold face with its name. Tactile and easy to read, suited to brands with a warm, crafted feel.",
+  "nav-orbit-center":
+    "A tab bar where the selected item is always in the middle: the icons rotate around like a carousel to bring your choice to the centre, so your thumb always knows where the active tab is.",
+  "nav-drawer-tabs":
+    "Navigation as coloured index cards in a drawer — the current section is the card pulled up with its name showing. Friendly and instantly understandable, good for note, study or family apps.",
+  "nav-spotlight":
+    "A dark tab bar that lights the current tab from above like a small stage lamp, with the beam swinging over when you switch. A stylish option for media, music and night-mode interfaces.",
+  "nav-split-islands":
+    "A tab bar that splits into two pieces around a bright ball marking the current tab; the ball hops to your next choice and the pieces adjust. Eye-catching without getting in the way.",
+  "nav-ink-blob":
+    "A minimal black-and-white tab bar where the marker moves like a drop of ink, stretching toward the tab you pick and pulling itself back into a circle. Simple colours, memorable motion.",
   "pagination-styles":
     "Eight ways to move between the pages of a list — squares, pills, dots, boxes, a sliding track, a compact counter, a progress bar and numbered steps — each one working, with its own small animation when the page changes. A quick way to choose the one that fits a table, a gallery or a checkout.",
   "crystal-bloom-hero":

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bottom nav 03 · plucked line</title>
+<link rel="stylesheet" href="_nav10/nav.css">
+<style>
+  /* 03 弹线落点 — a bead rides a thin line; travelling plucks the line into a bump, landing makes it ring. */
+  body { --bg: radial-gradient(70% 60% at 30% 20%, #fff6f2, transparent 70%), linear-gradient(160deg, #fbece7, #f3ddd6); --cap: #1b1b1f; }
+  .nav { width: 357px; height: 87px; padding: 0 6px 20px; border-radius: 15px; background: linear-gradient(#fff, #fdfbfb);
+    box-shadow: 0 22px 26px -18px rgb(120 70 70 / .55), 0 2px 6px rgb(120 70 70 / .1); }
+  .tab { color: #1d1a1c; }
+  .tab .ic { transition: transform .4s cubic-bezier(.3, 1.3, .5, 1), color .25s; }
+  .tab.on .ic { color: #d8342d; transform: translateY(-14px); }
+  .lb { position: absolute; left: 0; right: 0; top: 43px; text-align: center; font-size: 13.5px; font-weight: 700; letter-spacing: .04em; color: #d8342d;
+    opacity: 0; transition: opacity .12s; }
+  .tab.on .lb { opacity: 1; transition: opacity .2s .3s; }
+  .line { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; }
+  .line path { fill: none; stroke-linecap: round; }
+</style>
+</head>
+<body>
+<main class="stage"><nav class="nav">
+  <svg class="line" width="357" height="87" viewBox="0 0 357 87" aria-hidden="true">
+    <defs><linearGradient id="hot" gradientUnits="userSpaceOnUse" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0" stop-color="#d8342d" stop-opacity="0"/><stop offset=".5" stop-color="#d8342d"/><stop offset="1" stop-color="#d8342d" stop-opacity="0"/></linearGradient></defs>
+    <path class="base" stroke="rgb(216 52 45 / .3)" stroke-width="1.3"/>
+    <path class="glow" stroke="url(#hot)" stroke-width="1.8"/>
+    <circle class="cap0" cx="15" cy="76" r="1.7" fill="rgb(60 40 40 / .28)"/>
+    <circle class="bead" r="4.6" fill="#d8342d"/>
+  </svg>
+</nav></main>
+<script src="_nav10/nav.js"></script>
+<script>
+(() => {
+  const X0 = 15, X1 = 342, BASE = 76, SPREAD = 56;
+  let x, tok, base, glow, dot, grad;
+  /* the line is a flat string with one gaussian bump of height a (negative = up) centred on the bead */
+  function draw(a, hop = 0) {
+    let d = "";
+    for (let px = X0; px <= X1; px += 3) d += (d ? "L" : "M") + px + " " + (BASE + a * Math.exp(-(((px - x) / SPREAD) ** 2))).toFixed(2);
+    base.setAttribute("d", d); glow.setAttribute("d", d);
+    grad.setAttribute("x1", x - 52); grad.setAttribute("x2", x + 52);
+    dot.setAttribute("cx", x); dot.setAttribute("cy", BASE + a - hop);
+  }
+  Nav10({
+    num: "03", name: "弹线落点", start: 3, demo: [0, 4, 1, 2, 3],
+    init(c, i) { [base, glow] = c.nav.querySelectorAll(".line path"); dot = c.nav.querySelector(".bead"); grad = c.nav.querySelector("#hot"); x = c.cx(i); draw(0); },
+    go(i, prev, c) {
+      if (tok) tok.cancel();
+      const x0 = x, x1 = c.cx(i), amp = Math.min(9.5, 5 + Math.abs(x1 - x0) * .02);
+      /* travel: the bump rises and falls as a half sine and the bead jumps 10 px clear of it; landing: a damped ring that dips below the line first */
+      tok = c.tween(420, (e, p) => { x = x0 + (x1 - x0) * e; const s = Math.sin(Math.PI * p); draw(-amp * s, 10 * s); }, c.E.io2, () => {
+        tok = c.tween(560, (e, p) => { const t = p * 560; draw(p === 1 ? 0 : 6.5 * Math.exp(-t / 130) * Math.sin((2 * Math.PI * t) / 270)); }, c.E.lin);
+      });
+    },
+  });
+})();
+</script>
+</body>
+</html>

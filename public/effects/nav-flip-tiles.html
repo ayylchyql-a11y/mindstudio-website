@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bottom nav 05 · flip tiles</title>
+<link rel="stylesheet" href="_nav10/nav.css">
+<style>
+  /* 05 翻面选中 — five keycaps in a dark well; the old and the new tile both turn over, ivory on one face and gold on the other. */
+  body { --bg: radial-gradient(90% 80% at 30% 10%, #f8f3ea, #e3dad0); --cap: #1b1b1f; }
+  .nav { width: 353px; height: 97px; padding: 3.5px; gap: 3.5px; border-radius: 15px; background: #2a2623; border: 4px solid #f6f1e6;
+    box-shadow: 0 0 0 1.5px #9c927f, inset 0 0 0 1.5px #16130f, 0 24px 26px -16px rgb(90 70 40 / .55); }
+  .tab { color: #1d1b18; }
+  .tab > .ic, .tab > .lb { display: none; }
+  /* the turning part is a span inside the button: Safari flattens a <button>, so preserve-3d on the button itself shows both faces */
+  .card { position: absolute; inset: 0; transform: perspective(520px) rotateX(0deg); transform-style: preserve-3d;
+    transition: transform .46s cubic-bezier(.45, 0, .25, 1); }
+  .tab.on .card { transform: perspective(520px) rotateX(-180deg); }
+  .face { position: absolute; inset: 0; border-radius: 6px; display: grid; place-items: center; align-content: center; gap: 5px;
+    -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+  .face.a { background: linear-gradient(#fdfbf6, #ece7dc); box-shadow: inset 0 -3px 0 #c9c1b1, inset 0 1px 0 #fff; }
+  .face.b { background: linear-gradient(#f8d577, #e8b23f); box-shadow: inset 0 -3px 0 #b98a25, inset 0 1px 0 #ffe9a8; transform: rotateX(180deg); }
+  /* the faces trade places when the tile is edge-on: the curve crosses 90° at 178 ms, so opacity steps there.
+     (backface-visibility alone is not enough — WebKit shows the far face through.) */
+  .face.a { opacity: 1; transition: opacity 0s 178ms; } .face.b { opacity: 0; transition: opacity 0s 178ms; }
+  .tab.on .face.a { opacity: 0; } .tab.on .face.b { opacity: 1; }
+  .face.b .ic { width: 30px; height: 30px; stroke-width: 2.2; }
+  .face.b span { font-size: 14.5px; font-weight: 700; letter-spacing: .04em; }
+  @media (prefers-reduced-motion: reduce) { .card { transition-duration: 1ms; } .face.a, .face.b { transition-delay: 0s; } }
+</style>
+</head>
+<body>
+<main class="stage"><nav class="nav"></nav></main>
+<script src="_nav10/nav.js"></script>
+<script>
+  /* two faces per tile, built once; the flip itself is one CSS transition on .on */
+  Nav10({
+    num: "05", name: "翻面选中", start: 1, demo: [3, 2, 0, 4, 1],
+    init(c) { c.tabs.forEach((t, i) => t.insertAdjacentHTML("beforeend", `<span class="card"><span class="face a">${c.icon(i)}</span><span class="face b">${c.icon(i, "on")}<span>${c.label(i)}</span></span></span>`)); },
+  });
+</script>
+</body>
+</html>

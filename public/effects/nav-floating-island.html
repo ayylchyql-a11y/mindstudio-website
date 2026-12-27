@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bottom nav 02 · floating island</title>
+<link rel="stylesheet" href="_nav10/nav.css">
+<style>
+  /* 02 浮岛让位 — a mint island floats above the bar; the bar's top edge dips to make room and the icons under it step aside. */
+  body { --bg: radial-gradient(90% 80% at 50% 12%, #2c5148, #14262a 58%, #0e1a1f); --cap: #f3f7f6; }
+  .nav { top: 167px; width: 339px; height: 63px; padding: 0 17px; }
+  .glass { position: absolute; left: 0; top: -40px; overflow: visible; pointer-events: none; }
+  .glass path { fill: url(#g2); stroke: rgb(255 255 255 / .24); stroke-width: 1; }
+  .tab { color: rgb(232 244 240 / .86); }
+  .tab .ic { will-change: transform, opacity; }
+  .lb { position: absolute; left: 0; right: 0; bottom: 8px; text-align: center; font-size: 13.5px; font-weight: 600; letter-spacing: .04em; color: #7cf0c3;
+    opacity: 0; transform: translateY(4px); transition: opacity .12s, transform .12s; }
+  .tab.on .lb { opacity: 1; transform: none; transition: opacity .22s .3s, transform .22s .3s; }
+  .isle { position: absolute; left: -30px; top: -36px; width: 60px; height: 60px; border-radius: 50%; pointer-events: none; color: #0c3a2d;
+    background: radial-gradient(circle at 36% 28%, #c4ffe6, #6fe6b8 52%, #3fc898);
+    box-shadow: 0 8px 16px -4px rgb(40 210 160 / .45), 0 0 22px rgb(90 240 190 / .25), inset 0 -3px 6px rgb(10 110 80 / .28), inset 0 2px 3px rgb(255 255 255 / .6); }
+  .isle .ic { position: absolute; left: 15px; top: 15px; width: 30px; height: 30px; stroke-width: 2.2; }
+</style>
+</head>
+<body>
+<main class="stage"><nav class="nav">
+  <svg class="glass" width="339" height="103" viewBox="0 -40 339 103" aria-hidden="true">
+    <defs><linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".13"/><stop offset="1" stop-color="#fff" stop-opacity=".05"/></linearGradient></defs>
+    <path/>
+  </svg>
+  <i class="isle"></i>
+</nav></main>
+<script src="_nav10/nav.js"></script>
+<script>
+(() => {
+  const W = 339, H = 63, R = 20, HALF = 46, DIP = 30;
+  let x, tok, path, isle, shown;
+  /* the bar outline with a scoop centred on x; near the ends the shoulder is clamped to the corner */
+  const shape = (cx) => {
+    const a = Math.max(R, cx - HALF), b = Math.min(W - R, cx + HALF);
+    return `M${R} 0H${a}C${a + 15} 0 ${cx - 33} ${DIP} ${cx} ${DIP}S${b - 15} 0 ${b} 0H${W - R}A${R} ${R} 0 0 1 ${W} ${R}V${H - R}A${R} ${R} 0 0 1 ${W - R} ${H}H${R}A${R} ${R} 0 0 1 0 ${H - R}V${R}A${R} ${R} 0 0 1 ${R} 0Z`;
+  };
+  function draw(c, lift) {
+    path.setAttribute("d", shape(x));
+    isle.style.transform = `translate(${x}px, ${-lift}px)`;
+    /* icons give way: within 50 px of the island they sink 10 px and fade */
+    c.tabs.forEach((t, i) => { const f = Math.max(0, 1 - Math.abs(c.cx(i) - x) / 50), s = t.firstElementChild.style; s.opacity = 1 - f; s.transform = `translateY(${f * 10}px) scale(${1 - f * .15})`; });
+  }
+  const show = (c, i) => { if (shown !== i) { shown = i; isle.innerHTML = c.icon(i, "on"); } };
+  Nav10({
+    num: "02", name: "浮岛让位", start: 2, demo: [4, 0, 3, 1, 2],
+    init(c, i) { path = c.nav.querySelector("path"); isle = c.nav.querySelector(".isle"); x = c.cx(i); show(c, i); draw(c, 0); },
+    go(i, prev, c) {
+      if (tok) tok.cancel();
+      const x0 = x, x1 = c.cx(i), from = shown;
+      /* one clock: x eases across, the island hops 15 px, its icon swaps at the half-way point */
+      tok = c.tween(460, (e, p) => { x = x0 + (x1 - x0) * e; show(c, e < .5 ? from : i); draw(c, 15 * Math.sin(Math.PI * p)); }, c.E.io);
+    },
+  });
+})();
+</script>
+</body>
+</html>

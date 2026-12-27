@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bottom nav 10 · ink blob</title>
+<link rel="stylesheet" href="_nav10/nav.css">
+<style>
+  /* 10 墨滴相连 — a drop of ink marks the tab; to move, it bleeds into the next slot through a thin neck, slot by slot. */
+  body { --bg: radial-gradient(90% 80% at 30% 10%, #f8f7f6, #e9e6e4); --cap: #1b1b1f; }
+  .nav { width: 356px; height: 73px; padding: 0 5px; border-radius: 37px; isolation: isolate; background: linear-gradient(#fff, #f6f6f7);
+    box-shadow: 0 20px 26px -16px rgb(70 60 70 / .5), 0 2px 6px rgb(70 60 70 / .12), inset 0 -2px 3px rgb(0 0 20 / .05); }
+  /* blur + alpha threshold = the "gooey" merge; everything inside .ink is one silhouette */
+  .ink { position: absolute; inset: 0; filter: url(#goo); pointer-events: none; }
+  .ink i { position: absolute; background: #0e0e10; will-change: transform; }
+  .ink i { left: 0; }
+  .drop { top: 6.5px; width: 60px; height: 60px; margin-left: -30px; border-radius: 50%; }
+  /* the neck is a bow-tie: full height at both ends, pinched by --a in the middle */
+  .neck { top: 10.5px; width: 1px; height: 52px; transform-origin: 0 50%; border-radius: 0;
+    clip-path: polygon(0 0, 50% var(--a, 0%), 100% 0, 100% 100%, 50% calc(100% - var(--a, 0%)), 0 100%); }
+  /* white ink + difference: black on the bar, white wherever the blob is */
+  .tab { color: #fff; mix-blend-mode: difference; }
+  .tab .lb { display: none; }
+  svg.defs { position: absolute; width: 0; height: 0; }
+</style>
+</head>
+<body>
+<svg class="defs" aria-hidden="true"><filter id="goo" x="-20%" y="-50%" width="140%" height="200%" color-interpolation-filters="sRGB">
+  <feGaussianBlur in="SourceGraphic" stdDeviation="6.5"/><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 26 -11"/></filter></svg>
+<main class="stage"><nav class="nav"><div class="ink"></div></nav></main>
+<script src="_nav10/nav.js"></script>
+<script>
+(() => {
+  const SPAN = 2;                       // the ink never stretches over more than two slots
+  let h, tok, x0, pitch, A, B, neck;
+  /* two drops and a bow-tie neck between them. `lead` runs ahead, `tail` catches up; where they coincide it is one round drop. */
+  function draw(lead, tail) {
+    const sep = Math.abs(lead - tail), s = 1 - .07 * Math.min(sep, SPAN);
+    A.style.transform = `translateX(${x0 + lead * pitch}px) scale(${s})`;
+    B.style.transform = `translateX(${x0 + tail * pitch}px) scale(${s})`;
+    neck.style.transform = `translateX(${x0 + Math.min(lead, tail) * pitch}px) scale(${sep * pitch}, ${sep ? s : 0})`;
+    neck.style.setProperty("--a", Math.min(40, 21 * sep) + "%");
+  }
+  Nav10({
+    num: "10", name: "墨滴相连", start: 2, demo: [0, 4, 1, 3, 2],
+    init(c, i) {
+      const ink = c.nav.querySelector(".ink");
+      ink.innerHTML = '<i class="neck"></i><i class="drop"></i><i class="drop"></i>';
+      [neck, A, B] = ink.children; x0 = c.cx(0); pitch = c.cx(1) - x0; h = i; draw(h, h);
+    },
+    go(i, prev, c) {
+      if (tok) tok.cancel();
+      const from = h, d = i - from, hops = Math.abs(d), dir = Math.sign(d);
+      /* 320 ms for one slot, +130 ms per further slot. The lead uses the first 70 % of the time, the tail the last 70 %. */
+      tok = c.tween(320 + 130 * Math.max(0, hops - 1), (e, p) => {
+        const lead = from + d * c.E.io2(Math.min(1, p / .7));
+        let tail = from + d * c.E.io2(Math.max(0, (p - .3) / .7));
+        if ((lead - tail) * dir > SPAN) tail = lead - SPAN * dir;
+        h = tail; draw(lead, tail);
+      }, c.E.lin, () => { h = i; draw(i, i); });
+    },
+  });
+})();
+</script>
+</body>
+</html>

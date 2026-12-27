@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bottom nav 07 · drawer tabs</title>
+<link rel="stylesheet" href="_nav10/nav.css">
+<style>
+  /* 07 抽屉书签 — five coloured index tabs stand in a drawer; the chosen one is pulled up far enough to show its label. */
+  body { --bg: radial-gradient(90% 80% at 40% 20%, #f3f4f1, #e2e5e0); --cap: #1b1b1f; }
+  /* the drawer back: tabs stand in it, the cream front panel covers their feet */
+  .nav { left: 41px; top: 135px; transform: none; display: block; width: 349px; height: 62px; border-radius: 11px 11px 0 0; background: linear-gradient(#777a77, #5b5e5b); }
+  .front { position: absolute; left: -3px; right: -3px; top: 38px; height: 47px; z-index: 2; border-radius: 11px; background: linear-gradient(#fcfbf7, #efeee8);
+    box-shadow: 0 16px 20px -12px rgb(60 75 60 / .5), 0 1px 3px rgb(60 75 60 / .15), inset 0 1px 0 #fff; pointer-events: none; }
+  .front::after { content: ""; position: absolute; left: 50%; top: 21px; width: 43px; height: 3.5px; margin-left: -21.5px; border-radius: 2px; background: #5a5d5a; }
+  .tab { position: absolute; top: -15px; left: calc(8.5px + var(--k) * 66.7px); width: 63px; height: 99px; border-radius: 9px 9px 4px 4px; color: #1f2523;
+    display: block; background: linear-gradient(var(--c1), var(--c2)); box-shadow: inset 0 1px 0 rgb(255 255 255 / .45), inset 0 -18px 16px -14px rgb(0 0 0 / .2);
+    transform-origin: 50% 100%; transition: transform .36s cubic-bezier(.5, 0, .7, .4); }
+  .tab.on { transform: translateY(-40px) rotate(-1.2deg); transition: transform .52s cubic-bezier(.3, 1.55, .5, 1); }
+  .tab::before { content: ""; position: absolute; left: 50%; top: 7px; width: 21px; height: 2px; margin-left: -10.5px; border-radius: 1px; background: rgb(0 0 0 / .26); }
+  .tab .ic { position: absolute; left: 17.5px; top: 17px; }
+  .lb { position: absolute; left: 0; right: 0; top: 51px; text-align: center; font-size: 14.5px; font-weight: 700; letter-spacing: .04em; }
+  .tab:nth-of-type(1) { --k: 0; --c1: #9dd3bb; --c2: #83bda4; } .tab:nth-of-type(2) { --k: 1; --c1: #f5c999; --c2: #e9b57e; }
+  .tab:nth-of-type(3) { --k: 2; --c1: #9fb4f0; --c2: #869de0; } .tab:nth-of-type(4) { --k: 3; --c1: #f09891; --c2: #df7f79; }
+  .tab:nth-of-type(5) { --k: 4; --c1: #c5aaee; --c2: #ac8fdc; }
+  @media (prefers-reduced-motion: reduce) { .tab, .tab.on { transition-duration: 1ms; } }
+</style>
+</head>
+<body>
+<main class="stage"><nav class="nav"><i class="front"></i></nav></main>
+<script src="_nav10/nav.js"></script>
+<script>
+  /* pure CSS: the raised tab uses an overshooting curve on the way up and an accelerating one on the way down */
+  Nav10({ num: "07", name: "抽屉书签", start: 2, demo: [3, 0, 4, 1, 2] });
+</script>
+</body>
+</html>

@@ -122,6 +122,8 @@ const LONG_SELF = { "slate-card-order": { secs: 17, query: "?clip" }, "receipt-p
   /* @叨叨AI 第 28 集（11-08）：五条都带 ?demo，照原片的点击顺序驱动。 */
   "paper-plane-send": { secs: 9, vw: 710, query: "?demo" }, "long-press-quick-menu": { secs: 9, vw: 710, query: "?demo" }, "multi-select-action-bar": { secs: 9, vw: 710, query: "?demo" },
   "filter-chips-results": { secs: 9, vw: 710, query: "?demo" }, "step-progress-bar": { secs: 9, vw: 710, query: "?demo" },
+  /* 十种底部导航（12-27）：都带 ?demo，每 1.25 秒换一个标签。 */
+  "nav-stretch-label": { secs: 8, vw: 710, query: "?demo" }, "nav-floating-island": { secs: 8, vw: 710, query: "?demo" }, "nav-plucked-line": { secs: 8, vw: 710, query: "?demo" }, "nav-frosted-lens": { secs: 8, vw: 710, query: "?demo" }, "nav-flip-tiles": { secs: 8, vw: 710, query: "?demo" }, "nav-orbit-center": { secs: 8, vw: 710, query: "?demo" }, "nav-drawer-tabs": { secs: 8, vw: 710, query: "?demo" }, "nav-spotlight": { secs: 8, vw: 710, query: "?demo" }, "nav-split-islands": { secs: 8, vw: 710, query: "?demo" }, "nav-ink-blob": { secs: 8, vw: 710, query: "?demo" },
   "frosted-glass-sheet": { secs: 9, vw: 710, query: "?demo" },
   "ring-count-sheet": { secs: 9, vw: 710, query: "?demo" },
   "tick-ruler-sheet": { secs: 9, vw: 710, query: "?demo" },

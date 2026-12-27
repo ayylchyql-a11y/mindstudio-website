@@ -1,0 +1,20 @@
+/* Shared shell for the ten bottom-navigation replicas.
+   Every sample is drawn on a 430 × 323 stage (3 frame px of the recording = 1 CSS px) that is scaled to fit its frame. */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { height: 100%; }
+body { overflow: hidden; background: var(--bg, #eee); -webkit-font-smoothing: antialiased;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", sans-serif; }
+.stage { position: absolute; left: 50%; top: 50%; width: 430px; height: 323px; transform: translate(-50%, -50%) scale(var(--s, 1)); }
+.nav { position: absolute; left: 50%; top: 153px; transform: translate(-50%, -50%); display: flex; }
+.tab { position: relative; flex: 1; height: 100%; border: 0; background: none; font: inherit; color: inherit; cursor: pointer;
+  display: grid; place-items: center; -webkit-tap-highlight-color: transparent; }
+.tab:focus { outline: none; }
+.tab:focus-visible { outline: 2px solid currentColor; outline-offset: -5px; border-radius: 14px; }
+.ic { display: block; width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+.ic .f { fill: currentColor; stroke: none; }
+.ic .dash { opacity: 0; transition: opacity .2s; }
+.on .ic .dash, .ic.on .dash { opacity: 1; }
+.lb { white-space: nowrap; }
+.cap { position: absolute; left: 0; right: 0; top: 268px; height: 24px; display: flex; justify-content: center; align-items: center; gap: 8px;
+  font-size: 19px; font-weight: 700; letter-spacing: .01em; color: var(--cap, #1b1b1f); pointer-events: none; }
+.cap i { width: 1px; height: 16px; background: currentColor; opacity: .28; }
