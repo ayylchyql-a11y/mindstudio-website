@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Soft glass wall · thirty-two controls</title>
+<link rel="stylesheet" href="_wall/wall.css">
+<style>
+  body { overflow: hidden; }
+  /* 44 px at the bottom stay free for the size button (and the page's own replay button) */
+  .view { position: absolute; inset: 0 0 44px; overflow: hidden; }
+  /* the whole board: a 1290 × 880 sheet scaled to the frame, every part where the recording has it */
+  .board { position: absolute; left: 50%; top: 50%; width: 1290px; height: 880px; margin: -440px 0 0 -645px; transform: scale(var(--s, 1)); }
+  .board .part { position: absolute; left: var(--x); top: var(--y); }
+  /* 100 %: columns you scroll */
+  .full .view { bottom: 0; overflow-y: auto; }
+  .full .board { position: static; width: auto; height: auto; margin: 0; padding: 34px 14px 70px; transform: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 34px 38px; }
+  .full .col { display: flex; flex-direction: column; align-items: center; gap: 34px; width: 312px; }
+  .full .board .part { position: relative; left: auto; top: auto; flex: none; }
+  .full .row { display: flex; align-items: center; justify-content: space-between; width: 243px; } .row { display: contents; }
+  .size { position: fixed; left: 12px; bottom: 12px; z-index: 30; height: 28px; padding: 0 12px; border-radius: 14px; font-size: 12px; background: rgb(255 255 255 / .92); box-shadow: var(--lift); }
+</style>
+</head>
+<body>
+<div class="view"><main class="board" aria-label="Soft glass controls"></main></div>
+<button class="size" type="button">100%</button>
+<script src="_wall/wall.js"></script>
+<script src="_wall/parts/board.js"></script>
+<script src="_wall/parts/control-center.js"></script>
+<script src="_wall/parts/tag-input.js"></script>
+<script src="_wall/parts/countdown.js"></script>
+<script src="_wall/parts/pausable-upload.js"></script>
+<script src="_wall/parts/like-button.js"></script>
+<script>
+(() => {
+  /* name, x, y — nested arrays share a row in the scrolling layout */
+  const COLS = [
+    [["sidebar", 75, 35], ["segments", 82, 241], ["pausable-upload", 73, 317], ["table", 36, 445], ["dropzone", 65, 657]],
+    [["tint", 397, 34], ["save", 420, 121], ["control-center", 397, 190], ["cta", 397, 339], [["stepper", 397, 409], ["bell", 523, 409], ["switch", 591, 413]], ["pages", 400, 474], ["faces", 400, 538], ["check", 400, 602], ["countdown", 416, 662], ["price", 444, 781]],
+    [["otp", 681, 34], ["steps", 687, 121], ["field", 690, 195], ["carousel", 690, 282], ["faq", 676, 504], ["tabbar", 676, 687]],
+    [["ring", 1024, 35], ["tag-input", 990, 152], ["calendar", 990, 211], ["toggle", 1060, 461], ["menu", 1021, 528], [["stack", 991, 684], ["like-button", 1152, 709]], ["command", 983, 798]],
+  ];
+  const board = document.querySelector(".board"); let n = 0;
+  const add = (host, [name, x, y]) => { const e = document.createElement("section"); e.style.cssText = `--x:${x}px;--y:${y}px`; host.appendChild(e); Glass.mount(e, name, (n++ * 370) % 2600); };
+  const btn = document.querySelector(".size"); const zh = /[?&]lang=zh/.test(location.search); let full = innerWidth < 600;
+  const fit = () => { document.body.classList.toggle("full", full); document.documentElement.style.setProperty("--s", Math.min(innerWidth / 1290, (innerHeight - 44) / 880)); btn.textContent = full ? (zh ? "看整面墙" : "Whole wall") : "100%"; btn.setAttribute("aria-label", full ? "Show the whole wall" : "Show controls at full size"); };
+  fit();
+  for (const col of COLS) { const c = document.createElement("div"); c.className = "col"; board.appendChild(c); for (const it of col) if (Array.isArray(it[0])) { const r = document.createElement("div"); r.className = "row"; c.appendChild(r); it.forEach((k) => add(r, k)); } else add(c, it); }
+  btn.onclick = () => { full = !full; fit(); }; addEventListener("resize", fit);
+})();
+</script>
+</body>
+</html>

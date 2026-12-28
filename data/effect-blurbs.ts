@@ -133,6 +133,18 @@ const blurbs: Record<string, string> = {
     "A web page you walk into rather than scroll past: every step takes you through another painted cave mouth, the rock you pass swelling and fading around you while the next scene already waits behind it. Seven scenes of the Nine-Coloured Deer legend in Dunhuang mural colours, ending with a flying apsara. A storytelling format for museums, cultural brands and launches that want visitors to arrive somewhere, not just read.",
   "holo-card":
     "A collectible trading card you can turn in your hands: the artwork has real depth, and the foil reacts to the angle you hold it at instead of shimmering on a timer. Built for product reveals, membership tiers, NFT-style drops and loyalty cards — anywhere a single object has to feel valuable. The same technique carries over to credit-card mockups and premium subscription pages, where a card that responds to the pointer does more than any badge or gradient.",
+  "soft-glass-wall":
+    "A whole interface kit on one board: thirty-two small controls in the same soft white glass, every one of them working. Good for judging how a consistent style feels across buttons, forms, menus and photos before committing to it for an app or a website.",
+  "glass-control-center":
+    "Quick settings in the style people know from their phone: round keys that light up in their own colour and tall bars for brightness and volume. Fits smart-home panels, media apps and any screen with a handful of on/off choices.",
+  "glass-tag-input":
+    "A tidy way to add and remove labels: the Add button turns into the text field on the spot, and the other tags make room. Useful for recipes, contacts, products, or any form that collects a few keywords.",
+  "glass-countdown":
+    "A calm countdown for launches, offers and events. Only the number that changes moves, it can be paused, and it stays accurate even if the page was left in the background.",
+  "glass-pausable-upload":
+    "An upload indicator that says what is happening in plain words — how many photos, how long is left — and can be paused with one press. For galleries, file sharing and any app that sends things over a slow connection.",
+  "glass-like-button":
+    "A like button with a small celebration: the heart fills, beats once and scatters a few specks, then stays put. Taking the like back is quiet. Drops into posts, recipes, products or photos.",
   "liquid-glass-player":
     "A music player card that looks and behaves like a real slab of glass: the moving wallpaper bends at its edges, and the text turns dark or light on its own so it stays readable. It then takes itself apart, layer by layer, to show how the look is built — useful for anyone weighing a glass style for an app, a widget or a landing page.",
   "liquid-orb":

@@ -1,0 +1,42 @@
+/* Soft glass kit: tokens + the few things every part shares. Sizes are read off the recording on a 1290 × 860 board. */
+@font-face { font-family: "Inter"; font-weight: 400; src: url(../_fonts/inter-400-latin.woff2) format("woff2"); }
+@font-face { font-family: "Inter"; font-weight: 500; src: url(../_fonts/inter-500-latin.woff2) format("woff2"); }
+@font-face { font-family: "Inter"; font-weight: 600; src: url(../_fonts/inter-600-latin.woff2) format("woff2"); }
+@font-face { font-family: "Inter"; font-weight: 700; src: url(../_fonts/inter-700-latin.woff2) format("woff2"); }
+:root {
+  --board: #ecebe6; --ink: #17181c; --dim: #7b7c84; --line: #e4e3e6; --well: #e6e5ea;
+  --blue: #0a7cff; --blue-ink: #0b69c7; --blue-wash: #dcefff; --green: #23bf5b; --red: #e5264a;
+  --tint: .86;                                   /* the "Glass tint" slider drives this */
+  --glass: rgb(255 255 255 / var(--tint));
+  --lift: 0 0 0 .5px rgb(30 30 60 / .04), 0 1px 2px rgb(30 30 60 / .05), 0 7px 20px rgb(30 30 60 / .07), inset 0 1px 0 #fff;
+  --spring: cubic-bezier(.32, 1.45, .5, 1); --ease: cubic-bezier(.22, .8, .3, 1);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { height: 100%; }
+body { background: var(--board); color: var(--ink); font: 600 13.3px/1.3 "Inter", system-ui, sans-serif; letter-spacing: -.005em; -webkit-font-smoothing: antialiased; -webkit-user-select: none; user-select: none; }
+button { font: inherit; letter-spacing: inherit; color: inherit; background: none; border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+input { font: inherit; letter-spacing: inherit; color: inherit; background: none; border: 0; outline: 0; -webkit-user-select: text; user-select: text; }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+svg.i { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex: none; display: block; }
+
+.g { background: var(--glass); box-shadow: var(--lift); border-radius: 17px; }
+.pill { height: 37px; padding: 0 17px; border-radius: 19px; background: var(--glass); box-shadow: var(--lift); display: inline-flex; align-items: center; justify-content: center; gap: 9px; white-space: nowrap; transition: transform .25s var(--spring), background-color .25s, color .25s; }
+.pill:active, .press { transform: scale(.95); }
+.pill.blue { background: linear-gradient(#2b90ff, #0a7cff 60%); color: #fff; box-shadow: 0 0 0 1px #0a74ee, 0 6px 16px rgb(10 124 255 / .28), inset 0 1px 0 rgb(255 255 255 / .35); }
+.dim { color: var(--dim); font-weight: 500; }
+/* text that changes in place: the old word blurs out as the new one comes into focus */
+.sw { display: inline-grid; justify-items: center; } .sw > * { grid-area: 1 / 1; white-space: nowrap; }
+.sw.l { justify-items: start; } .sw.r { justify-items: end; }
+.sw > .out { animation: sw-out .22s ease-in both; } .sw > .in { animation: sw-in .3s .06s var(--ease) both; }
+@keyframes sw-out { to { opacity: 0; filter: blur(5px); transform: translateY(-4px); } }
+@keyframes sw-in { from { opacity: 0; filter: blur(5px); transform: translateY(5px); } }
+
+.part { position: relative; }
+.cursor { position: absolute; left: 0; top: 0; z-index: 20; width: 15px; height: 18px; pointer-events: none; opacity: 0; transition: transform .7s cubic-bezier(.45, .05, .2, 1), opacity .3s; }
+.cursor.on { opacity: 1; }
+.cursor svg { width: 15px; height: 18px; display: block; filter: drop-shadow(0 1px 1.5px rgb(0 0 0 / .3)); transition: transform .14s; transform-origin: 2px 2px; }
+.cursor.down svg { transform: scale(.78); }
+
+/* a part on its own page */
+body.solo { display: grid; place-items: center; overflow: hidden; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 1ms !important; animation-duration: 1ms !important; animation-delay: 0s !important; } }

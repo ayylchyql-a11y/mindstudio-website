@@ -1,0 +1,5 @@
+Photos for the soft-glass control wall. All free for commercial use, no attribution required.
+sea.jpg    CC0, via Openverse (same file as _travel/bg2.jpg)
+lake.jpg   CC0, StockSnap "Snowy Mountains" (same file as _popup/lake.jpg)
+field.jpg  CC0, Wikimedia Commons: File:Tulip Field Tulips Red Holland Nature Flowers.jpg — https://commons.wikimedia.org/wiki/File:Tulip_Field_Tulips_Red_Holland_Nature_Flowers.jpg (cropped, reds shifted toward orange)
+p1–p6.jpg  Unsplash License, portraits already used in _easyui/img (cropped). Names shown beside them are invented.
