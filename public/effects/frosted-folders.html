@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Frosted folders</title>
+<!-- Three frosted-glass folders on a desk. Click a pocket to fan its cards, a card to pull it to the front,
+     + to add files, the lock to swallow everything. One file, no dependencies; photos in _folders/img (CC0). -->
+<style>
+@font-face { font-family: JB; src: url(_fonts/jetbrains-mono-latin.woff2) format("woff2"); font-weight: 400; }
+@font-face { font-family: JB; src: url(_fonts/jetbrains-mono-700-latin.woff2) format("woff2"); font-weight: 700; }
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; overflow: hidden; }
+body { display: grid; place-items: center; background: linear-gradient(135deg, #faf8f8, #f2f1ee 50%, #e8e5e3); font-family: "Segoe UI", -apple-system, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif; color: #15141a; -webkit-user-select: none; user-select: none; }
+body::before { content: ""; position: fixed; inset: 0; background: radial-gradient(circle, rgb(60 50 50 / .15) .7px, transparent 1.1px) 0 0 / 16px 16px; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+#fit { position: relative; } #desk { position: absolute; left: 0; top: 0; width: 645px; height: 645px; transform-origin: 0 0; }
+
+/* folder: 245 × 191, measured from its bottom-left corner */
+.folder { position: absolute; width: 245px; height: 191px; }
+.back { position: absolute; inset: 0; clip-path: path("M0 14A14 14 0 0 1 14 0H130C146 0 150 14.500 168 14.500H231A14 14 0 0 1 245 28.500V177A14 14 0 0 1 231 191H14A14 14 0 0 1 0 177Z"); }
+
+.cards { position: absolute; inset: 0; z-index: 0; }
+.shade { position: absolute; inset: 22px 3px 0; border-radius: 16px; box-shadow: 0 7px 13px rgb(48 32 48 / .24), 0 2px 4px rgb(48 32 48 / .16); }
+
+.card { position: absolute; left: 0; top: 0; width: 182px; height: 122px; margin: -61px 0 0 -91px; border-radius: 9px; text-align: left; color: #fff; will-change: transform; box-shadow: 0 1px 3px rgb(20 12 20 / .3), 0 4px 11px rgb(20 12 20 / .2); outline-offset: 2px; }
+.card .face { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; background: #221d33; }
+.card .pic { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.card .face::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 .7px rgb(255 255 255 / .34); background: linear-gradient(rgb(0 0 0 / .32), transparent 32%); }
+.card.paper .face { background: linear-gradient(#fff, #f1efeb); } .card.paper { color: #17161a; } .card.paper .face::after { background: none; box-shadow: inset 0 0 0 .7px rgb(0 0 0 / .08); }
+.card b { position: absolute; z-index: 2; left: 10px; top: 8px; font-size: 10.500px; font-weight: 600; line-height: 14px; white-space: nowrap; text-shadow: 0 1px 3px rgb(0 0 0 / .35); }
+.card em { position: absolute; z-index: 2; right: 10px; top: 10px; font: 400 6.500px/10px JB, monospace; opacity: .82; white-space: pre; }
+.card.paper b { text-shadow: none; }
+.dim, .glare { position: absolute; z-index: 3; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; } .dim { background: #0d080d; }
+.glare { background: linear-gradient(112deg, transparent 32%, rgb(255 255 255 / .30) 47%, rgb(255 255 255 / .07) 58%, transparent 66%) var(--gx, 50%) 0 / 260% 100% no-repeat; }
+.lift-shadow { position: absolute; inset: 0; border-radius: inherit; box-shadow: 0 12px 26px rgb(24 12 24 / .42), 0 3px 7px rgb(24 12 24 / .28); opacity: 0; }
+/* clip cards: the still breathes while it plays */
+.playing .pic { animation: pan 9s ease-in-out infinite alternate; } @keyframes pan { from { transform: scale(1.02); } to { transform: scale(1.12) translate(-2.500%, -1.500%); } }
+.glow { position: absolute; inset: 0; opacity: 0; background: radial-gradient(circle at 27% 27%, rgb(255 176 70 / .34), transparent 20%), radial-gradient(circle at 46% 43%, rgb(255 184 80 / .34), transparent 12%), linear-gradient(transparent 58%, rgb(255 150 50 / .10)); mix-blend-mode: screen; } .playing .glow { animation: flick 1.700s linear infinite; }
+@keyframes flick { 0%, 100% { opacity: .55; } 13% { opacity: .85; } 27% { opacity: .4; } 44% { opacity: .75; } 61% { opacity: .5; } 80% { opacity: .9; } }
+
+/* pocket: frosted glass. Clear at the lip, tinted further down; it leans toward you when the folder opens */
+.pocket { position: absolute; z-index: 1; left: 0; bottom: 0; width: 245px; height: 133px; transform-origin: 50% 100%; transition: transform .42s cubic-bezier(.3, 1.35, .5, 1); }
+.open .pocket { transform: scaleY(.953); } .folder.press .pocket { transform: scaleY(.93); transition-duration: .1s; }
+.glass, .tint, .veil, .sweep, .hit { position: absolute; inset: 0; clip-path: path("M0 29.500A14 14 0 0 1 14 15.500H98C117 15.500 114 .5 134 .5H231A14 14 0 0 1 245 14.500V119A14 14 0 0 1 231 133H14A14 14 0 0 1 0 119Z"); }
+.glass { overflow: hidden; pointer-events: none; }
+/* the frost is a blurred twin of what lies behind it: backdrop-filter ignores this tab-shaped clip in WebKit */
+.twin { position: absolute; left: 0; top: -58px; width: 245px; height: 191px; filter: blur(10px) saturate(1.2); } .twin .back { clip-path: none; inset: -20px; } .twin .card { box-shadow: 0 0 14px rgb(20 12 20 / .5); } .twin .face::after { box-shadow: none; }
+.edge { position: absolute; inset: 0; width: 245px; height: 133px; overflow: visible; fill: none; pointer-events: none; }
+.veil { opacity: 0; transition: opacity .26s; } .locked .veil { opacity: 1; }
+.sweep { overflow: hidden; pointer-events: none; } .sweep i { position: absolute; top: -20px; bottom: -20px; left: -70px; width: 46px; background: linear-gradient(90deg, transparent, rgb(255 224 214 / .26), transparent); transform: skewX(-14deg); opacity: 0; }
+.playing-in .sweep i { animation: sweep 2.800s .25s cubic-bezier(.4, .1, .6, .9) infinite; } @keyframes sweep { 0% { transform: translateX(0) skewX(-14deg); opacity: 1; } 34%, 100% { transform: translateX(350px) skewX(-14deg); opacity: 1; } }
+.hit { width: 100%; height: 100%; } .ring { position: absolute; width: 34px; height: 34px; margin: -17px; border: 1px solid; border-radius: 50%; pointer-events: none; animation: ring .5s ease-out both; } @keyframes ring { from { transform: scale(.25); opacity: .75; } to { transform: scale(1.250); opacity: 0; } }
+.hit:focus-visible { outline: none; } .hit:focus-visible ~ .edge path { stroke: #2f6bff; stroke-width: 2.500; }
+.text { position: absolute; z-index: 2; pointer-events: none; } .text h2 { font-size: 18.500px; line-height: 24px; font-weight: 800; letter-spacing: -.01em; white-space: nowrap; -webkit-text-stroke: .25px; }
+.sub { position: relative; margin-top: 3.500px; height: 13px; font: 400 9.200px/13px JB, monospace; letter-spacing: .02em; white-space: pre; } .sub > span { position: absolute; left: 0; top: 0; display: flex; transition: opacity .2s, filter .2s; } .sub > .off { opacity: 0; filter: blur(3px); }
+.sub strong { font-weight: 700; } .roll { display: inline-block; height: 13px; overflow: hidden; } .roll > i { display: block; font-style: normal; transition: transform .3s cubic-bezier(.5, 0, .2, 1); } .roll u { display: block; height: 13px; text-decoration: none; }
+.act { position: absolute; z-index: 3; left: 189px; top: 138px; width: 38px; height: 39px; border-radius: 11px; display: grid; place-items: center; transition: transform .28s cubic-bezier(.3, 1.500, .5, 1), background .22s, color .22s; box-shadow: 0 3px 7px rgb(40 24 40 / .26), inset 0 1px 0 rgb(255 255 255 / .16), inset 0 -1.500px 1px rgb(0 0 0 / .35); background: linear-gradient(#2a2831, #17161c); color: #fff; }
+.act:active, .act.down { transform: scale(.88); transition-duration: .28s, .22s, .22s; } .act svg { width: 25px; height: 25px; fill: none; stroke: currentColor; stroke-width: 1.500; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+.act:focus-visible, .card:focus-visible { outline: 2px solid #2f6bff; }
+.plus svg { transition: transform .45s cubic-bezier(.3, 1.4, .5, 1); }
+.lock { background: linear-gradient(#fff, #fbfaff); color: #131217; box-shadow: 0 3px 9px rgb(70 60 110 / .2), inset 0 -1px 1px rgb(80 70 120 / .08); } .lock .shackle { transition: transform .26s cubic-bezier(.3, 1.4, .5, 1); transform: translate(.4px, -1.600px) rotate(5deg); transform-origin: 16px 11px; }
+.locked .lock { background: linear-gradient(#2a2831, #17161c); color: #fff; box-shadow: 0 3px 7px rgb(40 24 40 / .3), inset 0 1px 0 rgb(255 255 255 / .16); } .locked .lock .shackle { transform: none; }
+.folder.no { animation: no .38s; } @keyframes no { 20%, 60% { transform: translateX(-4px); } 40%, 80% { transform: translateX(4px); } }
+
+/* the three materials */
+.rose .back { background: radial-gradient(70% 90% at 30% 6%, #ecc9bd, transparent 70%), linear-gradient(100deg, #db93ab, #e9b7b4 34%, #f7bfa9 62%, #f5ad9c); }
+.rose .tint { background: radial-gradient(60% 70% at 78% 66%, rgb(255 232 222 / .55), transparent 70%), linear-gradient(rgb(247 205 203 / .16) 12%, rgb(247 206 205 / .55) 45%, rgb(248 205 206 / .93) 68%, #f9d3d4); }
+.rose .text { left: 17px; top: 130px; } .rose .sub { color: #3c2a2e; }
+.milk .back { background: linear-gradient(112deg, #cdd0f3 6%, #dfe3f8 24%, #e4f4ee 40%, #f1e2f7 55%, #f9efe6 70%, #f3f0f1 82%, #d9daf4); }
+.milk .tint { background: radial-gradient(50% 60% at 22% 100%, rgb(232 235 255 / .8), transparent 75%), linear-gradient(rgb(240 240 246 / .22) 12%, rgb(243 243 250 / .62) 42%, rgb(245 245 252 / .94) 66%, #f6f5fe); }
+.milk .veil { background: radial-gradient(60% 70% at 76% 12%, #fffdf6, transparent 70%), linear-gradient(120deg, #f0f1fb, #f5f4f7 45%, #f3f1fb 80%, #ebe8fb); } .milk .text { left: 17px; top: 130px; } .milk .sub { color: #34323c; }
+.wine .back { background: radial-gradient(26% 16% at 4% 17%, #c9562a, transparent 90%), radial-gradient(26% 13% at 50% 0, #e87a2c, transparent 95%), radial-gradient(18% 14% at 14% 0, #5b2a1c, transparent), radial-gradient(40% 60% at 92% 34%, #a81c1a, transparent 85%), linear-gradient(100deg, #8c1c1f, #5b1020 45%, #711419 75%, #5d0f1c); }
+.wine .back::after { content: ""; position: absolute; inset: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='40' fill='none'%3E%3Cpath d='M-2 29C8 14 24 12 50-2' stroke='%23ff9a3d' stroke-width='3.500' opacity='.35'/%3E%3Cpath d='M-2 29C8 14 24 12 50-2' stroke='%23ffe0ae' stroke-width='1.200'/%3E%3C/svg%3E") no-repeat; }
+.wine .tint { background: radial-gradient(38% 14% at 28% 56%, rgb(150 40 62 / .34), transparent), radial-gradient(30% 50% at 96% 62%, rgb(120 66 20 / .22), transparent), linear-gradient(rgb(34 15 26 / .66) 8%, rgb(38 15 27 / .84) 40%, rgb(38 14 25 / .95) 74%, #29101c); }
+.wine .text { right: 18px; top: 82px; text-align: right; color: #fff; } .wine .sub { color: #e6d5da; } .wine .sub > span { left: auto; right: 0; } .wine .hit { color: #fff; }
+.eq { display: flex; align-items: center; gap: 1.200px; height: 13px; margin-right: 13px; } .eq i { width: 1px; height: 11px; background: #f0a878; transform: scaleY(.25); } .playing-in .eq i { animation: eq .9s ease-in-out infinite alternate; } @keyframes eq { from { transform: scaleY(.2); } to { transform: scaleY(var(--h)); } }
+
+.notes { position: absolute; inset: 0; } .notes s { position: absolute; left: 10px; right: 10px; height: 1.600px; background: #cfcbc6; border-radius: 1px; } .notes q { position: absolute; left: 10px; top: 25px; quotes: none; font: 400 23px/28px Georgia, serif; color: #8f2f36; letter-spacing: .02em; } .notes p { position: absolute; left: 50px; top: 30px; font-size: 6.500px; line-height: 10px; color: #5c5a5c; }
+.pal i { position: absolute; top: 34px; width: 40px; height: 40px; border-radius: 50%; } .pal u { position: absolute; top: 84px; font: 400 7px/10px JB, monospace; text-decoration: none; color: #55525a; }
+.wav { position: absolute; left: 0; top: 30px; width: 182px; height: 60px; }
+
+#cur { position: absolute; z-index: 90; left: 0; top: 0; width: 24px; height: 24px; pointer-events: none; opacity: 0; transition: opacity .25s; filter: drop-shadow(0 1px 1.500px rgb(0 0 0 / .35)); } #cur.on { opacity: 1; } #cur svg { position: absolute; left: 0; top: 0; overflow: visible; } #cur .hand { left: -5px; top: -1px; } #cur.point .arrow, #cur:not(.point) .hand { visibility: hidden; } #cur > span { display: block; transition: transform .12s; transform-origin: 4px 2px; } #cur.down > span { transform: scale(.84); }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition-duration: .01s !important; } }
+</style>
+</head>
+<body>
+<div id="fit"><main id="desk" aria-label="Three frosted folders"></main></div>
+<script>
+const LANG = (new URLSearchParams(location.search).get("lang") || "en").toLowerCase(), L = LANG.startsWith("zh") ? (/tw|hk|hant/.test(LANG) ? 2 : 1) : 0;
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches, desk = document.getElementById("desk"), IMG = "_folders/img/";
+document.documentElement.lang = ["en", "zh", "zh-TW"][L];
+const T = (a) => a[L];
+
+/* ---------- content ---------- */
+const wave = () => { let d = ""; for (let i = 0; i < 74; i++) { const t = i / 73, h = 2.5 + 15 * Math.exp(-t * 9) + 15 * Math.exp(-(((t - .47) / .12) ** 2)) * (.55 + .45 * Math.sin(i * 2.4)) + 17 * Math.exp(-(((t - .97) / .09) ** 2)) * (.6 + .4 * Math.sin(i * 1.7)) + 2 * Math.sin(i * 5.1); d += `M${(34 + t * 136).toFixed(1)} ${(30 - Math.abs(h)).toFixed(1)}v${(Math.abs(h) * 2).toFixed(1)}`; } return `<svg class="wav" viewBox="0 0 182 60"><path d="${d}" stroke="#ec9a62" stroke-width="1.05"/><circle cx="18" cy="30" r="9" fill="#ef8f55"/><path d="M15.700 26.300v7.400l6-3.700z" fill="#2a1c26"/></svg>`; };
+const notes = `<div class="notes"><q>05</q><p>${T(["Wed · 05:40<br>fog on the river", "五月 · 河上有雾<br>山先亮", "五月 · 河上有霧<br>山先亮"])}</p>${[21, 58, 66, 74, 82, 90, 98, 106].map((y, i) => `<s style="top:${y}px;${i ? "" : "height:.7px;"}right:${i % 3 === 2 ? 52 : 10}px"></s>`).join("")}</div>`;
+const pal = `<div class="pal">${["#24358c", "#c9392e", "#efb23c", "#dcd5c8", "#23222a"].map((c, i) => `<i style="left:${14 + i * 28}px;background:${c}"></i><u style="left:${28 + i * 28}px">0${i + 1}</u>`).join("")}</div>`;
+const C = { /* name · meta · image or html · paper? · clip? */
+  fuji: ["Fuji, 05:40", "RAW   35 mm", "fuji"], notes: ["Field notes", "TXT   03", notes, 1], momiji: ["Momiji", "JPG   50 mm", "momiji"], fog: ["River fog", "WAV   00:21", wave()], iris: ["Iris no. 03", "TIFF   06.13", "iris"],
+  pacific: ["Pacific", "AI   03", "wave"], palette: ["Palette", "ASE   04", pal, 1], swatch: ["Swatches", "PDF   02", "cloth"], bamboo: ["Bamboo", "JPG   01", "bamboo"],
+  kyoto: ["Kyoto lights", "MOV   00:12", "kyoto", 0, 1], train: ["Last train", "MOV   00:09", "train", 0, 1], rain: ["After rain", "MOV   00:13", "rain", 0, 1],
+};
+const F = [ /* order runs back → front */
+  { id: "rose", x: 53.5, y: 103, name: ["Flowers & hills", "花与山", "花與山"], sub: "FIELD NOTES", act: "plus", cards: ["fuji", "notes", "momiji"], more: ["fog", "iris"] },
+  { id: "milk", x: 347, y: 251.5, name: ["Design proofs", "设计校样", "設計校樣"], sub: "PROOFS", act: "lock", cards: ["pacific", "palette", "swatch", "bamboo"] },
+  { id: "wine", x: 53.5, y: 410, name: ["Night footage", "夜行影像", "夜行影像"], sub: "NIGHT REELS", cards: ["kyoto", "train", "rain"] },
+];
+
+/* ---------- springs: every card has x, y, r(otation), s(cale), d(im), o(pacity), h(eld) ---------- */
+const K = 230, D = 23, keys = ["x", "y", "r", "s", "d", "o", "h"], all = [];
+let raf = 0, last = 0;
+const wake = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); } };
+function tick(now) {
+  let dt = Math.min(.05, (now - last) / 1000), busy = false; last = now;
+  for (const c of all) {
+    let hot = false;
+    for (const k of keys) { const kk = k === "o" ? 700 : K, dd = k === "o" ? 50 : D; let p = c.p[k], v = c.v[k]; const n = Math.max(1, Math.ceil(dt / .008)), h = dt / n;
+      for (let i = 0; i < n; i++) { v += (kk * (c.t[k] - p) - dd * v) * h; p += v * h; }
+      const eps = k === "s" || k === "o" || k === "d" || k === "h" ? .001 : .02; if (Math.abs(v) < eps * 5 && Math.abs(c.t[k] - p) < eps) { p = c.t[k]; v = 0; } else hot = true; c.p[k] = p; c.v[k] = v; }
+    if (hot) { busy = true; paint(c); }
+  }
+  raf = busy ? requestAnimationFrame(tick) : 0;
+}
+function paint(c) { const p = c.p; c.el.style.transform = c.twin.style.transform = `translate(${p.x.toFixed(2)}px,${p.y.toFixed(2)}px) rotate(${p.r.toFixed(3)}deg) scale(${Math.max(.01, p.s).toFixed(4)})`; const o = Math.min(1, Math.max(0, p.o)); c.el.style.opacity = c.twin.style.opacity = o; c.el.style.visibility = c.twin.style.visibility = o < .01 ? "hidden" : ""; c.dim.style.opacity = c.tdim.style.opacity = Math.min(.8, Math.max(0, p.d)); c.sh.style.opacity = Math.min(1, Math.max(0, p.h)); c.glare.style.opacity = Math.min(1, Math.max(0, p.h)); }
+const go = (c, t) => { Object.assign(c.t, t); if (calm) { Object.assign(c.p, c.t); paint(c); } else wake(); };
+const put = (c, t) => { Object.assign(c.t, t); Object.assign(c.p, c.t); for (const k of keys) c.v[k] = 0; paint(c); };
+
+/* poses, in folder coordinates (card centre) */
+const fan = (i, n) => { const t = n < 2 ? 0 : i / (n - 1) * 2 - 1; return { x: 119.5 + 53.5 * t, y: 35 + 9 * t * t, r: 12.5 * t, s: 1, d: 0, o: 1, h: 0 }; };
+const stack = (i, n) => { const k = n - 1 - i, q = Math.min(k, 3); return { x: 127 - 2.8 * q, y: 88 - 9.7 * q - (k > 3 ? 1 : 0), r: 0, s: .985 + .008 * q, d: 0, o: 1, h: 0 }; };
+const DUCK = { x: 123, y: 119, r: 0, s: .95, d: .42, h: 0 }, GONE = { x: 123, y: 133, r: 0, s: .88, d: .1, h: 0 };
+
+/* ---------- build ---------- */
+const svgEdge = (dark) => `<svg class="edge" viewBox="0 0 245 133"><path d="M.6 30V29.500A13.500 13.500 0 0 1 14 16H98C117 16 114 1 134 1H231A13.500 13.500 0 0 1 244.400 14.500V119A13.500 13.500 0 0 1 231 132.300H14A13.500 13.500 0 0 1 .6 119Z" stroke="${dark ? "rgb(255 214 214 / .62)" : "rgb(255 255 255 / .82)"}" stroke-width="1.100"/><path d="M1.500 117A13 13 0 0 0 14.500 130.800H230.500A13 13 0 0 0 243.500 117" stroke="${dark ? "rgb(196 132 150 / .5)" : "rgb(255 255 255 / .75)"}" stroke-width="2.200"/></svg>`;
+function makeCard(f, key) {
+  const [name, meta, body, paper, clip] = C[key], el = document.createElement("button"); el.type = "button"; el.className = "card" + (paper ? " paper" : ""); el.setAttribute("aria-label", name);
+  el.innerHTML = `<span class="lift-shadow"></span><span class="face">${body[0] === "<" ? body : `<img class="pic" src="${IMG}${body}.jpg" alt="" draggable="false">`}${clip ? '<span class="glow"></span>' : ""}</span><b>${name}</b><em>${meta}</em><span class="glare"></span><span class="dim"></span>`;
+  const twin = document.createElement("div"); twin.className = el.className; twin.append(el.querySelector(".face").cloneNode(true), el.querySelector(".dim").cloneNode()); f.twin.appendChild(twin);
+  const c = { f, key, twin, tdim: twin.lastChild, clip, el, dim: el.querySelector(".dim"), glare: el.querySelector(".glare"), sh: el.querySelector(".lift-shadow"), p: {}, v: {}, t: {} }; all.push(c);
+  el.addEventListener("click", (e) => { e.stopPropagation(); f.open ? pull(c) : toggle(f); }); return c;
+}
+for (const f of F) {
+  const el = f.el = document.createElement("section"); el.className = "folder " + f.id; el.style.cssText = `left:${f.x}px;top:${f.y}px`; el.setAttribute("aria-label", T(f.name));
+  el.innerHTML = `<div class="shade"></div><div class="back"></div><div class="cards"></div><div class="pocket"><div class="glass"><div class="twin"><div class="back"></div></div></div><div class="tint"></div><div class="veil"></div><div class="sweep"><i></i></div><button type="button" class="hit" aria-expanded="false" aria-label="${T(f.name)}"></button>${svgEdge(f.id === "wine")}</div>
+  <div class="text"><h2>${T(f.name)}</h2><div class="sub" aria-live="polite"><span class="main"><strong class="roll"><i></i></strong><span>  /  ${f.sub}</span></span><span class="alt off">${f.id === "wine" ? `<span class="eq">${Array.from({ length: 13 }, (_, i) => `<i style="--h:${(.35 + .65 * Math.abs(Math.sin(i * 1.900 + 1))).toFixed(2)};animation-delay:-${(i * .37 % 1.8).toFixed(2)}s"></i>`).join("")}</span><strong>PLAYING</strong>` : "<strong>LOCKED</strong>"}</span></div></div>
+  ${f.act === "plus" ? `<button type="button" class="act plus" aria-label="${T(["Add files", "添加文件", "加入檔案"])}"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>` : f.act === "lock" ? `<button type="button" class="act lock" aria-pressed="false" aria-label="${T(["Lock folder", "锁上文件夹", "鎖上資料夾"])}"><svg viewBox="0 0 24 24"><path class="shackle" d="M8 11V7.800a4 4 0 0 1 8 0V11"/><rect x="5" y="10.500" width="14" height="11" rx="3.200"/><path d="M12 14.800v2" stroke-width="2.400"/></svg></button>` : ""}`;
+  desk.appendChild(el); const $ = (s) => el.querySelector(s); Object.assign(f, { host: $(".cards"), twin: $(".twin"), hit: $(".hit"), btn: $(".act"), pocket: $(".pocket"), roll: $(".roll > i"), main: $(".main"), alt: $(".alt"), start: f.cards, pool: {}, jobs: new Set(), turn: 0 });
+  for (const k of [...f.cards, ...(f.more || [])]) { const c = f.pool[k] = makeCard(f, k); f.host.appendChild(c.el); }
+  f.hit.addEventListener("click", (e) => { e.stopPropagation(); const r = f.hit.getBoundingClientRect(), k = r.width / 245; ring(f.pocket, e.detail ? (e.clientX - r.left) / k : 122, e.detail ? (e.clientY - r.top) / (r.height / 133) : 66); press(f); toggle(f); });
+  f.btn && f.btn.addEventListener("click", (e) => { e.stopPropagation(); ring(f.btn, 19, 19); f.act === "plus" ? add(f) : lock(f); });
+}
+const cur = document.createElement("div"); cur.id = "cur"; cur.setAttribute("aria-hidden", "true"); cur.innerHTML = '<span><svg class="arrow" width="15" height="19" viewBox="0 0 15 19"><path d="M1.500 1v14l3.600-3.300 2.300 5.300 2.700-1.200-2.300-5.200h5z" fill="#fff" stroke="#1b1a20" stroke-width="1.200" stroke-linejoin="round"/></svg><svg class="hand" width="19" height="21" viewBox="0 0 19 21"><path d="M5.600 12.300V3a1.700 1.700 0 0 1 3.400 0v5.300-1a1.600 1.600 0 0 1 3.100 0v1.500a1.500 1.500 0 0 1 2.900.2v1.200a1.350 1.350 0 0 1 2.600.3v3.700c0 3.300-2 5.600-5.300 5.600-2.700 0-4-1-5.300-3l-4-5.600c-1-1.600.9-2.800 2.600.1z" fill="#fff" stroke="#1b1a20" stroke-width="1.150" stroke-linejoin="round"/></svg></span>'; desk.appendChild(cur);
+
+/* ---------- behaviour ---------- */
+const later = (f, ms, fn) => { if (calm) return fn(); const id = setTimeout(() => { f.jobs.delete(id); fn(); }, ms); f.jobs.add(id); };
+const drop = (f) => { f.jobs.forEach(clearTimeout); f.jobs.clear(); };
+const order = (f) => { f.list.forEach((c, i) => (c.el.style.zIndex = c.twin.style.zIndex = i + 1)); };
+function ring(host, x, y) { if (calm) return; const r = document.createElement("i"); r.className = "ring"; r.style.left = x + "px"; r.style.top = y + "px"; host.appendChild(r); setTimeout(() => r.remove(), 520); }
+function press(f) { f.el.classList.add("press"); setTimeout(() => f.el.classList.remove("press"), 110); }
+function count(f, n = f.list.length) { f.roll.innerHTML = f.roll.innerHTML || Array.from({ length: 10 }, (_, i) => `<u>0${i}</u>`).join(""); f.roll.style.transform = `translateY(${-13 * n}px)`; }
+function note(f, on) { f.main.classList.toggle("off", on); f.alt.classList.toggle("off", !on); }
+function sync(f) { f.hit.setAttribute("aria-expanded", !!f.open); f.el.classList.toggle("open", !!f.open); for (const c of Object.values(f.pool)) { const on = f.list.includes(c) && f.open && !f.locked; c.el.tabIndex = on ? 0 : -1; } }
+/* send every card home; the held one is left alone */
+function settle(f, gap = 0, frontFirst = false) { const n = f.list.length; f.list.forEach((c, i) => { if (c === f.held) return; later(f, gap * (frontFirst ? n - 1 - i : i), () => go(c, f.open ? fan(i, n) : stack(i, n))); }); }
+function release(f) { const c = f.held; f.held = null; if (c) { c.el.classList.remove("playing"); f.el.classList.remove("playing-in"); if (f.id === "wine") note(f, false); } return c; }
+
+function toggle(f, open = !f.open) {
+  if (f.locked) { f.el.classList.remove("no"); void f.el.offsetWidth; f.el.classList.add("no"); return; }
+  if (open === !!f.open) return; drop(f); release(f); order(f); f.open = open; sync(f); settle(f, 42, !open);
+}
+/* pull a card: up along its own axis, over the top, down into the front slot, while the rest duck and re-fan */
+function pull(c) {
+  const f = c.f; if (f.locked) return;
+  if (f.held === c) { letGo(f); return; }
+  drop(f); release(f); f.held = c; f.met = false; const i = f.list.indexOf(c), from = fan(i, f.list.length), side = from.r / 12.5; f.list.splice(i, 1); f.list.push(c); f.pullAt = performance.now();
+  go(c, { x: from.x + 9 + side * 3, y: -9, r: from.r * .85, s: 1.09, d: 0, h: 1, o: 1 }); c.v.y = -620;
+  later(f, 85, () => { order(f); f.list.forEach((o) => o !== c && go(o, { ...DUCK, x: 123 })); });
+  if (c.clip) { note(f, true); c.el.classList.add("playing"); f.el.classList.add("playing-in"); }
+  later(f, 210, () => hold(f)); later(f, 330, () => settle(f, 45));
+}
+/* where the held card waits: photos rest just above the front slot, clips stay high and play. Both lean with the pointer */
+function hold(f, px = f.px ?? 0) { const c = f.held; if (!c) return; const s = fan(f.list.length - 1, f.list.length); f.px = px;
+  go(c, c.clip ? { x: 137 + px * 9, y: -14, r: px * 7, s: 1.15, h: 1 } : { x: s.x - 1 + px * 2, y: s.y - 17, r: s.r - 1.5 + px * 1.5, s: 1.06, h: 1 }); }
+function letGo(f) { drop(f); const c = release(f); order(f); if (c) settle(f, 0); }
+
+function add(f) {
+  drop(f); release(f); f.turn += 90; f.btn.querySelector("svg").style.transform = `rotate(${f.turn}deg)`; const was = !!f.open; f.open = true; sync(f);
+  let q = f.more.map((k) => f.pool[k]); if (f.list.includes(q[0])) q = f.list.slice(0, 2); /* full: deal the two rearmost again */
+  if (!was) settle(f, 30);
+  q.forEach((c, i) => later(f, (was ? 60 : 200) + i * 290, () => { const j = f.list.indexOf(c); if (j >= 0) f.list.splice(j, 1); f.list.push(c); put(c, { x: 127, y: 104, r: 2, s: .82, d: .2, o: 1, h: 0 }); order(f); sync(f); settle(f); c.v.y = -900; later(f, 130, () => count(f)); }));
+}
+function lock(f) {
+  drop(f); release(f); f.locked = !f.locked; f.el.classList.toggle("locked", f.locked); f.btn.setAttribute("aria-pressed", f.locked); f.btn.setAttribute("aria-label", T(f.locked ? ["Unlock folder", "解锁文件夹", "解鎖資料夾"] : ["Lock folder", "锁上文件夹", "鎖上資料夾"])); note(f, f.locked); order(f); sync(f);
+  const n = f.list.length;
+  if (f.locked) f.list.forEach((c, i) => later(f, (n - 1 - i) * 52, () => { go(c, GONE); later(f, 150, () => go(c, { o: 0 })); }));
+  else f.list.forEach((c, i) => later(f, 50 + i * 58, () => { if (c.p.o < .3) c.p.o = c.t.o = 1; go(c, f.open ? fan(i, n) : stack(i, n)); }));
+}
+function closeAll() { [F[2], F[0], F[1]].forEach((f, i) => setTimeout(() => f.open && !f.locked && toggle(f, false), calm ? 0 : i * 130)); }
+function reset() { for (const f of F) { drop(f); release(f); f.open = f.locked = false; f.el.classList.remove("locked"); f.btn && f.act === "lock" && f.btn.setAttribute("aria-pressed", false); note(f, false); f.list = f.start.map((k) => f.pool[k]); (f.more || []).forEach((k) => put(f.pool[k], { x: 127, y: 125, r: 0, s: .8, d: 0, o: 0, h: 0 })); f.list.forEach((c, i) => put(c, stack(i, f.list.length))); order(f); sync(f); count(f); } }
+reset();
+addEventListener("click", (e) => { if (!e.target.closest || !e.target.closest(".folder")) closeAll(); });
+addEventListener("keydown", (e) => { if (e.key === "Escape") closeAll(); });
+
+/* ---------- pointer: one path for the visitor and for the demo cursor ---------- */
+let hover = null;
+function over(x, y, el) { /* desk coordinates */
+  const card = el && el.closest && el.closest(".card"), c = card && all.find((k) => k.el === card);
+  if (c && c.f.open) { const u = (x - c.f.x - c.p.x) / 91; c.glare.style.setProperty("--gx", `${(50 - u * 45).toFixed(1)}%`); if (c.f.held === c && performance.now() - c.f.pullAt > 210) hold(c.f, Math.max(-1, Math.min(1, u * 1.3))); }
+  for (const f of F) { const h = f.held; if (!h || performance.now() - f.pullAt < 480) continue; if (h === c) { f.met = true; continue; }
+    /* the card flies away from the pointer, so before the two have met only leaving the folder counts; afterwards a small moat stops a leaning card from dropping at once */
+    const u = x - f.x, v = y - f.y, gone = f.met ? Math.abs(u - h.p.x) > 112 || Math.abs(v - h.p.y) > 80 : u < -45 || u > 290 || v < -95 || v > 191; if (gone || (el && el.closest && el.closest(".hit,.act"))) letGo(f); }
+  if (c === hover) return; const o = hover; hover = null; if (o && o !== o.f.held && o.f.open && !o.f.locked && o.f.list.includes(o)) go(o, fan(o.f.list.indexOf(o), o.f.list.length));
+  if (c && c.f.open && c !== c.f.held && !c.f.locked && !c.f.jobs.size) { hover = c; const t = fan(c.f.list.indexOf(c), c.f.list.length), a = t.r * Math.PI / 180; go(c, { x: t.x + Math.sin(a) * 6, y: t.y - 6, h: .5 }); }
+}
+let scale = 1; function fit() { scale = Math.min(innerWidth / 645, innerHeight / 645); const s = 645 * scale; Object.assign(document.getElementById("fit").style, { width: s + "px", height: s + "px" }); desk.style.transform = `scale(${scale})`; }
+fit(); addEventListener("resize", fit);
+const local = (e) => { const r = desk.getBoundingClientRect(); return [(e.clientX - r.left) / scale, (e.clientY - r.top) / scale]; };
+
+/* ---------- demo: plays the recorded tour, steps aside the moment someone points at the desk ---------- */
+const at = { px: 470, py: 485 }; let mine = false, run = 0, back = 0;
+const PACE = .84, wait = (ms, id) => new Promise((ok, no) => setTimeout(() => (id === run ? ok() : no("stop")), ms * PACE));
+function place(x, y) { at.px = x; at.py = y; cur.style.transform = `translate(${x}px,${y}px)`; const r = desk.getBoundingClientRect(), el = document.elementFromPoint(r.left + x * scale, r.top + y * scale); cur.classList.toggle("point", !!(el && el.closest("button"))); over(x, y, el); return el; }
+const move = (x, y, ms, id) => new Promise((ok, no) => { const a = at.px, b = at.py, t0 = performance.now(); (function f(n) { if (id !== run) return no("stop"); const t = Math.min(1, Math.max(0, (n - t0) / (ms * PACE))), e = t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2; place(a + (x - a) * e, b + (y - b) * e - Math.sin(Math.PI * e) * Math.min(12, Math.hypot(x - a, y - b) * .05)); t < 1 ? requestAnimationFrame(f) : ok(); })(t0); });
+async function tap(id, el) { cur.classList.add("down"); await wait(90, id); const h = el || document.elementFromPoint(...(() => { const r = desk.getBoundingClientRect(); return [r.left + at.px * scale, r.top + at.py * scale]; })()), b = h && h.closest("button"); const r = desk.getBoundingClientRect(); (b || desk).dispatchEvent(new MouseEvent("click", { bubbles: true, detail: 1, clientX: r.left + at.px * scale, clientY: r.top + at.py * scale })); await wait(80, id); cur.classList.remove("down"); }
+async function tour() {
+  const id = ++run; reset(); at.px = 500; at.py = 548; cur.classList.add("on");
+  try { await wait(450, id); for (;;) {
+    await move(163, 215, 620, id); await tap(id);
+    await wait(120, id); await move(132, 122, 300, id); await move(34, 119, 330, id); await tap(id);           /* Fuji to the front */
+    await wait(330, id); await move(212, 118, 420, id); await move(236, 146, 240, id); await move(261, 243, 300, id); await tap(id); /* + */
+    await wait(230, id); await move(226, 112, 480, id); await wait(330, id); await move(335, 232, 420, id);
+    await move(435, 372, 380, id); await tap(id);                                                              /* proofs */
+    await wait(140, id); await move(402, 300, 300, id); await move(328, 268, 280, id); await tap(id);           /* Pacific */
+    await wait(330, id); await move(500, 268, 420, id); await move(555, 394, 420, id); await tap(id);           /* lock */
+    await wait(140, id); await move(478, 372, 300, id); await wait(320, id); await move(555, 396, 380, id); await tap(id);
+    await wait(260, id); await move(460, 336, 300, id); await wait(120, id); await move(176, 532, 640, id); await tap(id); /* reels */
+    await wait(150, id); await move(205, 452, 320, id); await wait(140, id); await move(36, 454, 480, id); await tap(id);  /* Kyoto */
+    await wait(300, id); await move(150, 384, 340, id); await move(236, 392, 900, id); await move(262, 408, 700, id); await wait(200, id);
+    await move(268, 552, 420, id); await move(405, 566, 420, id); await wait(420, id); await tap(id);           /* desk: everything home */
+    await move(500, 548, 900, id); reset(); await wait(260, id);
+  } } catch (e) { if (e !== "stop") throw e; }
+}
+function take() { if (!mine) { mine = true; run++; cur.classList.remove("on", "down"); } clearTimeout(back); }
+function give(ms = 4000) { clearTimeout(back); back = setTimeout(() => { if (document.querySelector("button:focus-visible")) return give(); mine = false; over(-99, -99, null); if (!document.hidden) tour(); }, ms); }
+addEventListener("pointermove", (e) => { if (!e.isTrusted) return; take(); over(...local(e), e.target); if (e.pointerType === "touch") give(6000); });
+addEventListener("pointerdown", (e) => { if (e.isTrusted) { take(); if (e.pointerType === "touch") give(6000); } });
+document.documentElement.addEventListener("pointerleave", (e) => { if (e.isTrusted) { over(-99, -99, null); give(); } });
+addEventListener("keydown", (e) => { if (e.key === "Tab") { take(); give(6000); } });
+document.addEventListener("visibilitychange", () => { if (document.hidden) { run++; cur.classList.remove("on", "down"); } else if (!mine) tour(); });
+window.__folders = { F, C: all, tour, take: () => take(), reset, toggle, pull, add, lock, hold, place };
+if (calm) { toggle(F[0]); toggle(F[1]); } else tour();
+</script>
+</body>
+</html>

@@ -133,6 +133,8 @@ const blurbs: Record<string, string> = {
     "A web page you walk into rather than scroll past: every step takes you through another painted cave mouth, the rock you pass swelling and fading around you while the next scene already waits behind it. Seven scenes of the Nine-Coloured Deer legend in Dunhuang mural colours, ending with a flying apsara. A storytelling format for museums, cultural brands and launches that want visitors to arrive somewhere, not just read.",
   "holo-card":
     "A collectible trading card you can turn in your hands: the artwork has real depth, and the foil reacts to the angle you hold it at instead of shimmering on a timer. Built for product reveals, membership tiers, NFT-style drops and loyalty cards — anywhere a single object has to feel valuable. The same technique carries over to credit-card mockups and premium subscription pages, where a card that responds to the pointer does more than any badge or gradient.",
+  "frosted-folders":
+    "Three folders made of frosted glass, with photos, notes and clips you can fan out, flick through, add to or lock away. A warmer way to show an album, a client's proofs or a project archive than a grid of thumbnails.",
   "soft-glass-wall":
     "A whole interface kit on one board: thirty-two small controls in the same soft white glass, every one of them working. Good for judging how a consistent style feels across buttons, forms, menus and photos before committing to it for an app or a website.",
   "glass-control-center":
