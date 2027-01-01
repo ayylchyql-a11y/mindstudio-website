@@ -124,6 +124,15 @@ const LONG_SELF = { "slate-card-order": { secs: 17, query: "?clip" }, "receipt-p
   "filter-chips-results": { secs: 9, vw: 710, query: "?demo" }, "step-progress-bar": { secs: 9, vw: 710, query: "?demo" },
   /* 十种底部导航（12-27）：都带 ?demo，每 1.25 秒换一个标签。 */
   "nav-stretch-label": { secs: 8, vw: 710, query: "?demo" }, "nav-floating-island": { secs: 8, vw: 710, query: "?demo" }, "nav-plucked-line": { secs: 8, vw: 710, query: "?demo" }, "nav-frosted-lens": { secs: 8, vw: 710, query: "?demo" }, "nav-flip-tiles": { secs: 8, vw: 710, query: "?demo" }, "nav-orbit-center": { secs: 8, vw: 710, query: "?demo" }, "nav-drawer-tabs": { secs: 8, vw: 710, query: "?demo" }, "nav-spotlight": { secs: 8, vw: 710, query: "?demo" }, "nav-split-islands": { secs: 8, vw: 710, query: "?demo" }, "nav-ink-blob": { secs: 8, vw: 710, query: "?demo" },
+  /* 程序化眼睛：自己循环，录满一轮。 */
+  "eye-cyber": { secs: 9, vw: 710 },
+  "eye-eclipse": { secs: 8.5, vw: 710 },
+  "eye-clock": { secs: 8, vw: 710 },
+  "eye-dragon": { secs: 7, vw: 710 },
+  "eye-pulse": { secs: 8, vw: 710 },
+  "eye-love": { secs: 9.5, vw: 710 },
+  "eye-ice": { secs: 8.5, vw: 710 },
+  "procedural-eyes": { secs: 10, vw: 710 },
   "frosted-folders": { secs: 15, vw: 960 },
   "soft-glass-wall": { secs: 14, vw: 1290, vh: 963 },
   "glass-control-center": { secs: 13, vw: 710 },

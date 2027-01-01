@@ -133,6 +133,22 @@ const blurbs: Record<string, string> = {
     "A web page you walk into rather than scroll past: every step takes you through another painted cave mouth, the rock you pass swelling and fading around you while the next scene already waits behind it. Seven scenes of the Nine-Coloured Deer legend in Dunhuang mural colours, ending with a flying apsara. A storytelling format for museums, cultural brands and launches that want visitors to arrive somewhere, not just read.",
   "holo-card":
     "A collectible trading card you can turn in your hands: the artwork has real depth, and the foil reacts to the angle you hold it at instead of shimmering on a timer. Built for product reveals, membership tiers, NFT-style drops and loyalty cards — anywhere a single object has to feel valuable. The same technique carries over to credit-card mockups and premium subscription pages, where a card that responds to the pointer does more than any badge or gradient.",
+  "procedural-eyes":
+    "Seven glass eyeballs that are entirely drawn by code: a broken lock, an eclipse, a working watch, dragon scale, a heartbeat, a flood and an ice cube. Each has two moods and a dramatic change between them. Good raw material for a game character, a music visual or a brand that wants something to stare back.",
+  "eye-cyber":
+    "A machine eye that loses its temper: the green target tears apart into a red cross, then a scan line puts it right. It suits security products, sci-fi games and status screens where healthy and broken must be told apart at a glance.",
+  "eye-eclipse":
+    "A solar eclipse happening inside an eye, with the moon as the pupil and the corona as the iris. A quiet, cinematic centrepiece for a film title, an album page or a launch countdown.",
+  "eye-clock":
+    "A mechanical watch set into a green glass eye, showing the visitor's own time. An unusual clock for a portfolio, a watchmaker's page or a screen that is left running on a wall.",
+  "eye-dragon":
+    "A calm round pupil that snaps into a burning slit while fire runs between the scales. Made for fantasy games, trailers and any moment where something has just woken up.",
+  "eye-pulse":
+    "A heartbeat line that panics, curls up and becomes a neon heart. It works for health and fitness apps, dating products and music players that want to show feeling rather than numbers.",
+  "eye-love":
+    "An eye that fills with water and empties again to show a heart where the pupil was. A playful piece for Valentine's campaigns, romance games and wedding sites.",
+  "eye-ice":
+    "Lightning splits a frozen eye and a small cube inside starts to turn. A strong reveal for a game item, a crypto or tech product, or the moment something gets unlocked.",
   "frosted-folders":
     "Three folders made of frosted glass, with photos, notes and clips you can fan out, flick through, add to or lock away. A warmer way to show an album, a client's proofs or a project archive than a grid of thumbnails.",
   "soft-glass-wall":
