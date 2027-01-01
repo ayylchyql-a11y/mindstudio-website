@@ -10,8 +10,8 @@ vec3 iris(vec2 p){
   vec2 o=p; p+=under*busy*.030*vec2(sin(p.y*13.+uT*3.),cos(p.x*11.-uT*2.6)); r=length(p); a=atan(p.y,p.x);
   /* iris: crimson fibres under a violet lid */
   float w=a+.12*(vn(p*7.)-.5), fb=ring(w,170.,r*4.)*.5+ring(w,64.,r*3.+4.)*.5, up=smoothstep(-.15,.72,p.y);
-  vec3 c=mix(mix(vec3(1.35,.30,.27),vec3(1.0,.060,.22),smoothstep(-.8,-.05,p.y)),vec3(.20,.018,.23),up)*(.30+1.35*fb*fb*1.35);
-  c+=vec3(1.5,.72,.58)*smoothstep(.60,.93,r)*smoothstep(.05,-.75,p.y)*1.2;
+  vec3 c=mix(mix(vec3(1.35,.28,.33),vec3(1.0,.085,.27),smoothstep(-.8,-.05,p.y)),vec3(.20,.018,.23),up)*(.52+1.05*fb*fb*1.35);
+  c+=vec3(1.5,.52,.50)*smoothstep(.60,.93,r)*smoothstep(.05,-.75,p.y)*1.2;
   float cr=.505+.050*(ring(a,31.,1.)-.5)+.014*sin(a*15.)+.008*sin(a*31.); c*=mix(.48,1.,smoothstep(-.04,.10,r-cr)); c+=vec3(.95,.22,.16)*smoothstep(.007,.0,abs(r-cr))*(.5+.5*smoothstep(.6,-.4,p.y)); c*=1.-.3*smoothstep(.08,.0,r-cr)*step(cr,r);
   /* pupil: circle ↔ heart */
   float pb=1.+.022*sin(uT*5.)*(.5+uI)*M; vec2 hq=(p/pb-vec2(0,-.352))/.680; float dc=r-.282, dh=hrt(hq)*.680, d=mix(dc,dh,M);
@@ -25,7 +25,7 @@ vec3 iris(vec2 p){
   vec3 full=mix(mix(vec3(.25,.15,.45),vec3(.12,1.15,1.40),smoothstep(.45,-.5,o.y)),mix(vec3(.26,.13,.42),vec3(.98,.58,1.15),smoothstep(.60,-.3,o.y)),smoothstep(.47,.56,uBack>0.?1.-leg:leg)); full*=.75+.5*fbm(o*3.+vec2(0,uT*.3)); wc=mix(wc,full,deep*.93);
   float ca=1.-smoothstep(.0,.045,abs(vn(vec2(o.x*3.4+uT*.12,o.y*6.-uT*.06)+.5*vn(o*4.+uT*.1))-.5)); wc+=vec3(.95,.90,.90)*ca*smoothstep(-.50,-.85,o.y)*.38;
   float band=fill(o.y-hi)*(1.-fill(o.y-lo)); c=mix(c,wc,fill(o.y-lo)*.95); c=mix(c,c*.55+mix(vec3(.42,.66,.72),vec3(1.05,.62,.70),M)*(.65+.7*wob),band*.9);
-  float in_=smoothstep(.93,.84,length(o)); c+=mix(vec3(1.5,2.,2.05),vec3(2.2,1.8,1.95),M)*(smoothstep(.0095,.001,abs(o.y-s1))+1.15*smoothstep(.013,.001,abs(o.y-s2)))*in_*.9; c+=mix(vec3(.35,.75,.8),vec3(.9,.4,.55),M)*(exp(-abs(o.y-s2)/.035)*.45+exp(-abs(o.y-s1)/.025)*.25)*in_;
+  float in_=smoothstep(.93,.84,length(o)); c+=mix(vec3(1.5,2.,2.05),vec3(2.2,1.8,1.95),M)*(smoothstep(.0095,.001,abs(o.y-s1))+1.3*smoothstep(.022*(.5+vn(vec2(p.x*7.,uT*.4))),.001,abs(o.y-s2)))*in_*.9; c+=mix(vec3(.35,.75,.8),vec3(.9,.4,.55),M)*(exp(-abs(o.y-s2)/.035)*.95+exp(-abs(o.y-s1)/.025)*.25)*in_;
   /* bubbles: a hash grid that scrolls upward, three sizes */
   for(float L=0.;L<3.;L++){ float n=4.5+L*3.6; vec2 g=vec2(o.x,o.y-uT*(.26+.09*L))*n+L*7.3, id=floor(g); vec2 h=h22(id+L*31.); float on=step(.73,h21(id*1.3+L)), R=.15+.13*h.y; vec2 v=(fract(g)-.5-(h-.5)*.45)/R; float l=length(v); if(on<.5||l>1.3) continue;
     float al=busy*fill(o.y-lo+.03)*smoothstep(.0,.25,busy)*in_, AA=px*n/R; float rim=smoothstep(1.+AA,1.-AA,l)*(.12+.95*pow(sat(l),5.)); c=mix(c,c*.50,smoothstep(1.+AA,1.,l)*al*.55*smoothstep(1.,.2,l)); c+=vec3(.85,.95,1.1)*rim*al*.62*(.55+.45*v.y)+vec3(1.9)*smoothstep(.26,.14,length(v-vec2(-.34,.38)))*al; }

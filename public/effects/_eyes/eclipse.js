@@ -22,16 +22,16 @@ vec3 iris(vec2 p){
   float heat=.75+.5*uI;
   float hair=rays(a+.5*(vn(p*16.+uT*.2)-.5)*max(d,0.)*3.,max(d,0.)*5.,290.,2.)*.85+rays(a,max(d,0.)*.6,260.,4.)*.12;
   float h1=exp(-max(d,0.)/.030), h2=exp(-max(d,0.)/.070);
-  vec3 fire=vec3(1.6,.42,.05)*h1*1.6+vec3(1.35,.19,.030)*h2*(.34+1.0*hair); fire+=vec3(.42,.12,.03)*exp(-max(d,0.)/.22)*(hair*.4+.12);
+  vec3 fire=vec3(1.6,.42,.05)*h1*1.6+vec3(1.35,.19,.030)*h2*(.40+1.0*hair*exp(-max(d,0.)/.07)); fire+=vec3(.42,.12,.03)*exp(-max(d,0.)/.22)*.16;
   c+=fire*heat*(1.-T*.95);
-  vec2 pa=rot(-.72)*p-vec2(R+.045,0); float pr=abs(length(pa*vec2(1.,.55)+.015*fbm(p*18.+uT*.2))-.055); c+=vec3(1.4,.62,.12)*smoothstep(.02,.0,pr)*fbm(p*22.-uT*.3)*(1.-T)*smoothstep(.0,.01,d);
+  vec2 pa=rot(.72)*p-vec2(R+.045,0); float pr=abs(length(pa*vec2(1.,.55)+.015*fbm(p*18.+uT*.2))-.055); c+=vec3(1.4,.62,.12)*smoothstep(.02,.0,pr)*fbm(p*22.-uT*.3)*(1.-T)*smoothstep(.0,.01,d);
   vec2 sp=p/R; float z=sqrt(max(0.,1.-dot(sp,sp))); vec2 sq=p*(1.+.35*(1.-z)); vec2 w=vec2(fbm(sq*9.+uT*.10),fbm(sq*9.+7.-uT*.08));
   float gr=fbm(sq*27.+w*1.8), core=smoothstep(1.,.1,length(sp));
-  vec3 sun=mix(vec3(1.15,.33,.035),vec3(1.9,.86,.24),smoothstep(.28,.66,gr+.16*core)); sun=mix(sun,vec3(2.9,2.4,1.55),smoothstep(.46,.80,gr*.62+core*.50)); sun+=vec3(.9,.45,.08)*smoothstep(.80,1.,length(sp));
+  vec3 sun=mix(vec3(1.40,.48,.085),vec3(2.0,1.02,.34),smoothstep(.25,.62,gr+.16*core)); sun=mix(sun,vec3(2.9,2.4,1.55),smoothstep(.46,.80,gr*.62+core*.50)); sun+=vec3(.9,.45,.08)*smoothstep(.80,1.,length(sp));
   c=mix(c,sun*mix(.85,1.15,uI),fill(d));
-  c+=vec3(2.2,1.35,.45)*smoothstep(.013,.0,abs(d))*(1.-T*.6);
+  c+=vec3(2.2,1.20,.34)*smoothstep(.013,.0,abs(d))*(1.-T*.6);
   /* the corona: long uneven streamers */
-  float dd=max(d,0.), len=.11+.27*pow(ring(a+.3,11.,3.),1.6)+.08*ring(a,29.,1.);
+  float dd=max(d,0.), len=.10+.22*pow(ring(a+.3,11.,3.),1.6)+.08*ring(a,29.,1.);
   float fl=rays(a,dd,190.,5.)*.85+rays(a+.02,dd,84.,9.)*.42;
   vec3 cor=vec3(.98,.90,.96)*(fl*exp(-dd/len)*1.05*(.62+.8*uI)*mix(.42,1.,smoothstep(-.75,-.05,p.y/max(r,.01)))+exp(-dd/.016)*3.+exp(-dd/.055)*.34);
   cor+=mix(vec3(1.,.45,.2),vec3(.4,.36,.62),smoothstep(.0,.2,dd))*exp(-dd/.16)*.13;

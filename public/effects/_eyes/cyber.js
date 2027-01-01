@@ -14,26 +14,27 @@ vec3 iris(vec2 p){
   p.x+=((n-.5)*.34*step(.45,m)+(m-.5)*.16)*tear*near*smoothstep(.95,.3,length(p));
   float B=back>0.?step(o.y,y0):step(.5+.22*(h21(vec2(blk,4.))-.5),uGo);
   float r=length(p), a=atan(p.y,p.x);
-  vec3 key=mix(vec3(.78,1.25,.10),vec3(1.9,.13,.17),B), haz=mix(vec3(1.15,.58,.10),vec3(1.6,.13,.14),B);
+  vec3 key=mix(vec3(.64,1.22,.11),vec3(1.9,.13,.17),B), haz=mix(vec3(1.15,.58,.10),vec3(1.6,.13,.14),B);
   /* glowing ground with radial silk */
-  float silk=ring(a+.5*r,96.,r*3.)*.5+ring(a+.9*r,37.,r*2.+4.)*.5, low=smoothstep(.45,-.85,p.y+.25*(-p.x));
-  vec3 g=mix(mix(vec3(.01,.045,.085),vec3(.05,.72,.86),low),mix(vec3(.035,.018,.025),vec3(.62,.24,.13),low),B)*(.35+1.05*silk);
-  g=mix(g,mix(vec3(.55,1.7,.95),vec3(2.1,.46,.24),B)*(.35+1.3*low),smoothstep(.68,.90,r)*smoothstep(.25,-.7,p.y-.3*p.x)*.95);
+  float silk=ring(a+1.4*r+.10*sin(a*6.),120.,r*3.)*.45+ring(a+1.1*r,31.,r*1.5+4.)*.55, low=smoothstep(.45,-.85,p.y+.25*(-p.x));
+  vec3 g=mix(mix(vec3(.01,.045,.085),vec3(.07,.95,1.12),low),mix(vec3(.035,.018,.025),vec3(.80,.30,.16),low),B)*(.35+1.05*silk);
+  g=mix(g,mix(vec3(.58,1.75,.80),vec3(2.1,.42,.24),B)*(.25+1.1*low),smoothstep(.74,.90,r)*smoothstep(.25,-.7,p.y-.3*p.x)*.95);
   vec3 c=g;
   /* twelve aperture blades: a saw-tooth in polar space */
-  float spin=uT*.10+(back>0.?-uBack:uGo)*1.2, N=12., s=(a-spin)/TAU*N, f=fract(s), id=floor(s);
-  float e=mix(.520,.415,f), sl=(a-spin+(r-.5)*.30)/TAU*N, sf=fract(sl), sd=min(sf,1.-sf)*TAU/N*r;
-  float plate=step(e,r)*smoothstep(.705,.69,r-.05*h11(mod(floor(sl),N)));
-  vec3 pl=mix(vec3(.016,.050,.085),vec3(.050,.050,.068),B)*(.7+2.2*sf)+g*.20; c=mix(c,pl,plate*.94);
-  float spoke=smoothstep(.019,.010,sd)*step(e,r)*smoothstep(.86,.80,r); c*=1.-spoke;
-  c+=mix(vec3(.30,.62,.58),vec3(.75,.35,.28),B)*smoothstep(.006,.0,abs(sf*TAU/N*r-.016))*step(e,r)*smoothstep(.84,.6,r)*.55;
+  float spin=.03*sin(uT*.8)+.2618*(uGo-uBack), N=12., s=(a-spin)/TAU*N, f=fract(s), id=floor(s);
+  float th=TAU/N, e=.445*.548*sin(th)/(.445*sin(f*th)+.548*sin((1.-f)*th)),   // a straight edge between the two tips
+     sl=(a-spin)/TAU*N, sf=fract(sl), sd=min(sf,1.-sf)*TAU/N*r;
+  float plate=step(e,r)*smoothstep(.72,.60,r);
+  vec3 pl=mix(vec3(.016,.050,.085),vec3(.050,.050,.068),B)*(.7+2.2*(1.-sf))+g*.20; c=mix(c,pl,plate*.94);
+  float spoke=smoothstep(.015,.009,sd-.006*smoothstep(.45,.7,r))*step(.435,r)*smoothstep(.83,.79,r); c*=1.-spoke;
+  c+=mix(vec3(.42,.74,.66),vec3(.85,.50,.42),B)*smoothstep(.006,.0,abs((1.-sf)*TAU/N*r-.017))*step(e,r)*smoothstep(.84,.6,r)*.55;
   /* the well, and the lit lip of each blade */
-  float well=fill(r-e); vec3 wc=mix(vec3(.045,.13,.012),vec3(.34,.004,.022),B)*(.55+.9*smoothstep(.2,.55,r)); c=mix(c,wc,well);
-  float lip=r-e; c+=mix(vec3(.42,.95,.34),vec3(1.25,.16,.18),B)*smoothstep(.024,.006,abs(lip-.014))*(.35+.75*f); c*=1.-.8*smoothstep(.008,.0,abs(lip-.038));
-  float step_=min(f,1.-f)*TAU/N*r; c=mix(c,mix(vec3(.16,.40,.12),vec3(.5,.05,.07),B),smoothstep(.012,.004,step_)*step(.43,r)*step(r,.60)*.8);
-  c+=key*.18*(line(r-.345,.0015)+line(r-.415,.0015)*step(.5,ring(a,9.,1.)))*well;
+  float well=fill(r-e); vec3 wc=mix(vec3(.030,.085,.012),vec3(.20,.002,.014),B)*(.45+1.25*smoothstep(.15,.5,r)); c=mix(c,wc,well);
+  float lip=r-e; c+=mix(vec3(.42,.95,.34),vec3(1.25,.16,.18),B)*smoothstep(.024,.006,abs(lip-.014))*(.45+.75*f); c*=1.-.85*smoothstep(.010,.0,abs(lip-.034));
+  float step_=min(f,1.-f)*TAU/N*r; c=mix(c,mix(vec3(.16,.40,.12),vec3(.5,.05,.07),B),smoothstep(.012,.004,step_)*step(.445,r)*step(r,.56)*.35);
+  c+=key*.10*(line(r-.345,.0015)*step(.4,ring(a,7.,3.))+line(r-.415,.0015)*step(.5,ring(a,9.,1.)))*well;
   /* hazard crescents */
-  float ay=abs(p.y), hz=max(r-.628,-(ay-.505+.22*p.x*p.x)); float st=fract((p.x*sign(p.y)*1.+ay*.55)*18.);
+  float ay=abs(p.y), hz=max(r-.636,-(ay-.525+.30*p.x*p.x)); float st=fract((p.x-p.y*.55)*21.);
   c=mix(c,vec3(.004),fill(hz-.016)); c=mix(c,haz*(.45+.8*smoothstep(.34,.08,abs(p.x))),fill(hz+.008)*smoothstep(.03,.08,abs(st-.5)-.21));
   /* gauges left and right */
   vec2 q=vec2(abs(p.x)-.605,p.y); float gh=max(abs(q.y)-.056,abs(q.x)+abs(q.y)*.75-.165); c=mix(c,vec3(.006,.012,.008),fill(gh)); c+=key*.35*line(gh,.002);
@@ -45,13 +46,13 @@ vec3 iris(vec2 p){
   float h2=mod(a+uT*.18,TAU/4.)-.7; c+=vec3(.9,1.,1.)*(line(r-.765,.0025)*step(abs(h2),.11)+fill(length(vec2(r-.765,(h2-.11)*r))-.011))*.8;
   c+=key*.25*line(min(abs(p.x),abs(p.y)),.0008)*well*step(.2,r);
   /* the sign in the middle */
-  float beat=1.+.03*sin(uT*(3.+5.*uI)), ck=mix(1.,1.2,B); vec2 w=p/beat; float d;
+  float beat=1.+.03*sin(uT*(3.+5.*uI)), ck=mix(1.,1.24,B); vec2 w=p/beat; float d;
   if(B<.5){ vec2 t=abs(w); if(t.y>t.x) t=t.yx; d=box(t-vec2(.092,0),vec2(.020,.017)); d=min(d,box(t-vec2(.130,0),vec2(.011,.015))); d=min(d,max(box(t-vec2(.168,0),vec2(.021,.015)),(t.x+t.y-.190)*.7)); d=min(d,abs((t.x+t.y-.052)*.7071)-.005); d=min(d,length(w)-.014); }
-  else { vec2 t=abs(rot(.7854)*w); if(t.y>t.x) t=t.yx; d=box(t-vec2(.13,0),vec2(.135,.031)); d=min(d,max(box(t-vec2(.285,0),vec2(.040,.046)),(t.x+t.y-.335)*.7)); }
+  else { vec2 t=abs(rot(.7854)*w); if(t.y>t.x) t=t.yx; d=box(t-vec2(.13,0),vec2(.135,.038)); d=min(d,max(box(t-vec2(.290,0),vec2(.040,.055)),(t.x+t.y-.350)*.7)); }
   d=min(d,bracket(w,.262*ck,.0105)); float hush=mix(1.,.72+.5*n,tear*near);
   c*=1.-.75*exp(-max(d,0.)/.05)*(1.-B)*well; c+=key*(fill(d)*mix(1.9,1.15,B)+exp(-max(d,0.)/.030)*.55+exp(-max(d,0.)/.11)*.22)*hush;
   if(B>.5){ vec2 t=abs(rot(.7854)*w); c+=vec3(1.3,.5,.5)*line(min(t.x,t.y),.0018)*step(max(t.x,t.y),.24)*.6; }
-  vec2 v=abs(p.x)>abs(p.y)?vec2(p.y,-abs(p.x)+.325*ck):vec2(p.x,-abs(p.y)+.325*ck); c=mix(c,vec3(1.3,.52,.06),fill(tri(v,.038)));
+  vec2 v=abs(p.x)>abs(p.y)?vec2(p.y,-abs(p.x)+.325*ck):vec2(p.x,-abs(p.y)+.325*ck); c=mix(c,vec3(1.3,.52,.06),fill(tri(v,.026)));
   /* sparks of the other colour while it tears */
   float sp=step(.982-.03*uI,h21(vec2(floor(o.x*26.+n*9.),row+tick)))*tear*near*step(r,.62); c+=mix(vec3(.9,1.2,.5),vec3(.45,1.2,1.3),B)*sp*.9;
   c*=1.-.45*step(.72,h21(vec2(row*1.7,tick)))*tear*near*smoothstep(.9,.4,abs(o.x));
@@ -60,5 +61,5 @@ vec3 iris(vec2 p){
   return c;
 }
 vec4 gloss(vec2 p){ vec2 q=rot(.62)*(p-vec2(-.475,.545)); float k=smoothstep(.012,-.012,max(abs(q.x)-.088,abs(q.y)-.055)), k2=smoothstep(.01,-.01,max(abs(q.x-.145)-.026,abs(q.y)-.058));
-  float dd=fill(length(p-vec2(-.605,.467))-.028), s=smoothstep(.03,-.01,leaf(p,vec2(.42,.69),vec2(.665,.455),.016,.02))*.62, e=max(fill(length((rot(-.6)*(p-vec2(.515,-.575)))*vec2(.5,1.3))-.030),fill(length(p-vec2(.602,-.487))-.017));
+  float dd=fill(length(p-vec2(-.605,.467))-.028), s=smoothstep(.03,-.01,leaf(p,vec2(.42,.69),vec2(.665,.455),.010,.02))*.45, e=max(fill(length((rot(-.6)*(p-vec2(.515,-.575)))*vec2(.5,1.3))-.030),fill(length(p-vec2(.602,-.487))-.017));
   float halo=exp(-max(max(abs(q.x)-.12,abs(q.y)-.05),0.)/.07)*.35; float m=max(max(max(k,k2),max(dd,e)),s); return vec4(mix(vec3(.25,.55,.95),vec3(3.),m),max(m,halo*.6)); }` });

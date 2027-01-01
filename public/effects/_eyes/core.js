@@ -5,7 +5,7 @@
 const GLSL = `#version 300 es
 precision highp float;
 out vec4 O;
-uniform vec2 uOrg, uLook; uniform float uR, uT, uGo, uBack, uB, uI, uSec; // centre px, gaze, radius px, seconds, A→B 0..1, B→A 0..1, state, intensity, clock
+uniform vec2 uOrg, uLook; uniform float uR, uT, uGo, uBack, uB, uI, uSec, uShell; // centre px, gaze, radius px, seconds, A→B 0..1, B→A 0..1, state, intensity, clock
 #define PI 3.14159265
 #define TAU 6.2831853
 #define sat(x) clamp(x,0.,1.)
@@ -38,12 +38,13 @@ void main(){
   vec3 c=iris(q);
   /* the glass: dark crown, black rim, one thin lit line low on the edge */
   float a=atan(p.y,p.x);
-  c*=mix(1.,smoothstep(1.,.15,p.y+.12*(1.-abs(p.x))),.93);
-  c*=1.-smoothstep(.80,.965,r)*mix(.92,.5,smoothstep(.3,-.9,p.y));
+  c*=mix(1.,smoothstep(1.02,.34,p.y+.10*(1.-abs(p.x))),.95);
+  float deep_=smoothstep(.50,-.55,p.y), gl=uShell;                     // gl 1: thick navy rim, 0: clear glass to the edge
+  vec3 navy=vec3(.005,.002,.030)+uRimA*vec3(.012,.008,.060);
+  c=mix(c,navy,smoothstep(mix(.70,.875,deep_),mix(.97,.938,deep_),r)*gl); c+=navy*.55*smoothstep(-.1,.9,p.y)*gl;
   vec3 rim=mix(uRimA,uRimB,uB);
-  c+=rim*smoothstep(.016,.0,abs(r-.945))*smoothstep(.0,-.75,p.y)*.9;
-  c+=rim*vec3(.10,.10,.42)*.10*smoothstep(-.3,.9,p.y);                    // the dark crown is never quite black
-  c*=1.-smoothstep(.955,.975,r);
+  c+=rim*(smoothstep(.0062,.0008,abs(r-.955))+.22*exp(-abs(r-.955)/.012))*smoothstep(.25,-.45,p.y)*.95*gl;
+  c*=1.-smoothstep(.985,1.,r)*.5;
   vec4 g=gloss(p); c=mix(c,g.rgb,g.a);
   c=pow(sat(1.-exp(-c*1.25))*1.02,vec3(.94));
   c+=(h21(gl_FragCoord.xy)-.5)/255.;
@@ -71,7 +72,7 @@ class Stage {                                            // one WebGL canvas, an
     const pr = gl.createProgram(), f = sh(gl.FRAGMENT_SHADER, GLSL + '\n' + def.frag);
     gl.attachShader(pr, sh(gl.VERTEX_SHADER, VERT)); gl.attachShader(pr, f); gl.bindAttribLocation(pr, 0, 'a'); gl.linkProgram(pr);
     if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(id + ': ' + gl.getShaderInfoLog(f));
-    const u = {}; for (const n of ['uOrg', 'uLook', 'uR', 'uT', 'uGo', 'uBack', 'uB', 'uI', 'uSec', 'uRimA', 'uRimB']) u[n] = gl.getUniformLocation(pr, n);
+    const u = {}; for (const n of ['uOrg', 'uLook', 'uR', 'uT', 'uGo', 'uBack', 'uB', 'uI', 'uSec', 'uShell', 'uRimA', 'uRimB']) u[n] = gl.getUniformLocation(pr, n);
     const c = { def, el, pr, u, t: 0, I: def.mood ?? .5, sec: null, total: def.beats.reduce((a, b) => a + b, 0), playing: true };
     this.cells.push(c); return c;
   }
@@ -86,7 +87,7 @@ class Stage {                                            // one WebGL canvas, an
       const R = Math.min(b.width, b.height) / 2 * d, x = (b.left - box.left + b.width / 2) * d, y = H - (b.top - box.top + b.height / 2) * d;
       const s = phase(c); gl.useProgram(c.pr); gl.viewport(0, 0, W, H); gl.scissor(Math.floor(x - R), Math.floor(y - R), Math.ceil(R * 2) + 1, Math.ceil(R * 2) + 1);
       gl.uniform2f(c.u.uOrg, x, y); gl.uniform2f(c.u.uLook, ...this.look); gl.uniform1f(c.u.uR, R - 1); gl.uniform1f(c.u.uT, now);
-      gl.uniform1f(c.u.uGo, s.go); gl.uniform1f(c.u.uBack, s.back); gl.uniform1f(c.u.uB, s.b); gl.uniform1f(c.u.uI, c.I);
+      gl.uniform1f(c.u.uGo, s.go); gl.uniform1f(c.u.uBack, s.back); gl.uniform1f(c.u.uB, s.b); gl.uniform1f(c.u.uI, c.I); gl.uniform1f(c.u.uShell, c.def.shell ?? 1);
       const t = new Date(); gl.uniform1f(c.u.uSec, c.sec ?? t.getHours() % 12 * 3600 + t.getMinutes() * 60 + t.getSeconds() + t.getMilliseconds() / 1000);
       gl.uniform3f(c.u.uRimA, ...c.def.rim[0]); gl.uniform3f(c.u.uRimB, ...c.def.rim[1]); gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
